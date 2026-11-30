@@ -19,7 +19,7 @@
         >
           <v-icon v-if="icon" class="me-2" :icon="icon" />
           <slot name="title">
-            <messages-widget :message="[title]" />
+            <messages-widget :message="title ? [title] : []" />
           </slot>
           <v-btn
             v-if="showsCloseButton"
