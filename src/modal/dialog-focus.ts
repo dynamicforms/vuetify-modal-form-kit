@@ -7,6 +7,7 @@ const focusableSelector =
 // A weak reference: a removed element, such as a button of a closed dialog, is not kept in memory.
 let pressed: WeakRef<HTMLElement> | undefined;
 let tracking = false;
+let holders = 0;
 
 function onPointerdown(e: Event) {
   const el = e.target instanceof Element && e.target.closest<HTMLElement>(focusableSelector);
@@ -32,6 +33,22 @@ export function untrackPointer() {
   pressed = undefined;
   document.removeEventListener('pointerdown', onPointerdown, true);
   document.removeEventListener('keydown', onKeydown, true);
+}
+
+/**
+ * Tracks pointer presses (`trackPointer`) until every holder has released them. Returns the release function, which
+ * acts once; the last release calls `untrackPointer`.
+ */
+export function holdPointerTracking(): () => void {
+  holders += 1;
+  trackPointer();
+  let held = true;
+  return () => {
+    if (!held) return;
+    held = false;
+    holders -= 1;
+    if (holders === 0) untrackPointer();
+  };
 }
 
 /** The focused element; undefined for the document body and during server-side rendering. */

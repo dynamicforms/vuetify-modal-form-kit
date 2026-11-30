@@ -46,6 +46,7 @@ import { FormRender } from '../layout';
 
 import { currentModal, dialogKey as injectionKey, installed, type ModalData, mountedViews } from './api';
 import DfModal from './df-modal.component.vue';
+import { holdPointerTracking } from './dialog-focus';
 
 const isOpen = ref(false);
 
@@ -152,7 +153,11 @@ const bodyComponent = computed(() => {
 const ownId = Symbol('modal-view');
 const isDrawingView = computed(() => mountedViews.value[0] === ownId);
 
+// the press that opens a dialog from code lands before <df-modal> mounts
+let releasePointerTracking: (() => void) | undefined;
+
 onMounted(() => {
+  releasePointerTracking = holdPointerTracking();
   if (installed.value) {
     console.warn(
       'A <modal-view> (ModalView) is already mounted, and one dialog stack is drawn by one view: this one renders ' +
@@ -163,6 +168,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  releasePointerTracking?.();
   mountedViews.value = mountedViews.value.filter((view) => view !== ownId);
 });
 </script>

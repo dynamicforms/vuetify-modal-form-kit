@@ -81,6 +81,26 @@ const content = () => document.querySelector<HTMLElement>('.content')!;
 const button = (name: string) => document.querySelector<HTMLElement>(`.content .${name}`)!;
 
 describe('DfModal focus', () => {
+  it('tracks pointer presses while at least one instance is mounted', () => {
+    const addSpy = vi.spyOn(document, 'addEventListener');
+    const removeSpy = vi.spyOn(document, 'removeEventListener');
+    const pointerListeners = (spy: typeof addSpy) => spy.mock.calls.filter(([type]) => type === 'pointerdown');
+    const first = mountModal({ modelValue: false });
+    const second = mountModal({ modelValue: false });
+    expect(pointerListeners(addSpy)).toHaveLength(1);
+
+    first.unmount();
+    expect(pointerListeners(removeSpy)).toHaveLength(0);
+    second.unmount();
+    expect(pointerListeners(removeSpy)).toEqual(pointerListeners(addSpy));
+
+    const third = mountModal({ modelValue: false });
+    expect(pointerListeners(addSpy)).toHaveLength(2);
+    third.unmount();
+    addSpy.mockRestore();
+    removeSpy.mockRestore();
+  });
+
   it('returns focus to the element focused when it opened', async () => {
     const opener = pageButton('open');
     opener.focus();

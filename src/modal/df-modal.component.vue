@@ -59,7 +59,7 @@ import { computed, getCurrentInstance, nextTick, onMounted, onUnmounted, ref, wa
 import { useDisplay } from 'vuetify';
 
 import { DfModalProps, DfModalSlots } from './df-modal.types';
-import { focusedElement, focusWithin, interactionElements, returnFocus, trackPointer } from './dialog-focus';
+import { focusedElement, focusWithin, holdPointerTracking, interactionElements, returnFocus } from './dialog-focus';
 import { defaultDialogSize, resolveDialogSize } from './dialog-size';
 import modalDefaults from './modal-defaults';
 import dialogTracker from './top-modal-tracker';
@@ -288,13 +288,16 @@ function onKeydown(e: KeyboardEvent) {
   }
 }
 
+let releasePointerTracking: (() => void) | undefined;
+
 onMounted(() => {
-  trackPointer();
+  releasePointerTracking = holdPointerTracking();
   window.addEventListener('keydown', onKeydownCapture, true);
   document.addEventListener('keydown', onKeydown);
 });
 
 onUnmounted(() => {
+  releasePointerTracking?.();
   window.removeEventListener('keydown', onKeydownCapture, true);
   document.removeEventListener('keydown', onKeydown);
   // an api-owned entry stays: its promise is still unsettled

@@ -3,6 +3,7 @@ import { nextTick } from 'vue';
 import {
   focusedElement,
   focusWithin,
+  holdPointerTracking,
   interactionElements,
   isOnScreen,
   returnFocus,
@@ -147,6 +148,45 @@ describe('pressed element reference', () => {
 
     document.body.appendChild(button);
     expect(interactionElements()).toEqual([]);
+  });
+});
+
+describe('holdPointerTracking', () => {
+  function press(el: HTMLElement) {
+    el.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    return interactionElements();
+  }
+
+  it('tracks presses until the last holder releases, and again once held anew', () => {
+    const button = add('button');
+    const releaseFirst = holdPointerTracking();
+    const releaseSecond = holdPointerTracking();
+    expect(press(button)).toEqual([button]);
+
+    releaseFirst();
+    releaseFirst();
+    expect(press(button)).toEqual([button]);
+
+    releaseSecond();
+    expect(interactionElements()).toEqual([]);
+    expect(press(button)).toEqual([]);
+
+    const releaseThird = holdPointerTracking();
+    expect(press(button)).toEqual([button]);
+    releaseThird();
+  });
+
+  it('removes the document listeners on the last release', () => {
+    const addSpy = vi.spyOn(document, 'addEventListener');
+    const removeSpy = vi.spyOn(document, 'removeEventListener');
+    const release = holdPointerTracking();
+    const installed = addSpy.mock.calls.map(([type, listener]) => [type, listener]);
+    expect(installed.map(([type]) => type)).toEqual(['pointerdown', 'keydown']);
+
+    release();
+    expect(removeSpy.mock.calls.map(([type, listener]) => [type, listener])).toEqual(installed);
+    addSpy.mockRestore();
+    removeSpy.mockRestore();
   });
 });
 
