@@ -91,10 +91,16 @@ A shown dialog keeps focus inside it:
 - A click on the scrim leaves focus on the focused control.
 - A select menu, a date picker, a `v-menu` or a dialog opened from the dialog takes focus while it is open. Tab in a
   `<df-select>` with its menu open moves on to the next control of the dialog.
-- A dialog that closes returns focus to the element that was focused when it opened, unless focus has moved to an
-  element on screen outside the dialog.
-- A dialog shown again when the dialog above it closes focuses the control that was focused when it was covered: the
-  control with the same tag and label, or the dialog itself where the control is gone.
+- A dialog that closes returns focus to the element it opened from: the focusable element last pressed with a pointer
+  since the last key press (macOS Safari and Firefox do not focus a button on click), else the element focused when it
+  opened. Where focus has meanwhile moved to an element on screen outside the dialog, it stays there. Where the element
+  it opened from is no longer on screen (removed, or hidden by `display: none`), the topmost dialog on screen takes
+  focus; where there is no dialog, focus stays where the browser put it.
+- A dialog covered by a dialog opened above it keeps its content mounted, hidden, until it closes. When it is shown
+  again, it focuses the element that was focused in it when it was covered, the same element even where its content
+  changed in the meantime. Where that element is gone or not on screen, the dialog itself takes focus.
+- A dialog from code covering another dialog from code takes the place of that dialog in `<modal-view>`, which renders
+  the body anew for each dialog: the dialog itself takes focus, both when the dialog above opens and when it closes.
 
 ## Keyboard shortcuts
 

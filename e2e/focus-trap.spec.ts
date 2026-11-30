@@ -134,3 +134,111 @@ test('a dialog with one action keeps Tab and Shift+Tab on it', async ({ page }) 
   await expect(openDialog(page)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Open Done Dialog' })).toBeFocused();
 });
+
+// the content element of the dialog on screen holds focus
+async function expectDialogFocused(page: Page) {
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.matches('.df-modal.v-overlay--active .v-overlay__content')))
+    .toBe(true);
+}
+
+test.describe('focus returns to the same element of a dialog whose content changed while covered', () => {
+  const row = (page: Page, id: string) => openDialog(page).locator(`[data-row="${id}"]`);
+
+  test.beforeEach(async ({ page }) => {
+    await openPage(page, '/examples/dialog-focus');
+    await page.getByRole('button', { name: 'Open Rows Dialog' }).click();
+    await expect(openDialog(page)).toContainText('Rows');
+  });
+
+  test('a button with the label of other buttons, in a row moved while covered', async ({ page }) => {
+    const insert = row(page, 'C').getByRole('button', { name: 'Insert' });
+    await insert.click();
+    await expect(openDialog(page)).toContainText('Changes');
+    await openDialog(page).getByRole('button', { name: 'Reverse Rows' }).click();
+    await page.keyboard.press('Escape');
+
+    await expect(openDialog(page)).toContainText('Rows');
+    await expect(openDialog(page).locator('[data-row]').first()).toHaveAttribute('data-row', 'C');
+    await expect(insert).toBeFocused();
+  });
+
+  test('a field with the label of other fields, after a row above it was removed while covered', async ({ page }) => {
+    const name = row(page, 'B').getByLabel('Name');
+    await name.click();
+    await page.keyboard.press('Enter');
+    await expect(openDialog(page)).toContainText('Changes');
+    await openDialog(page).getByRole('button', { name: 'Remove First Row' }).click();
+    await page.keyboard.press('Escape');
+
+    await expect(openDialog(page)).toContainText('Rows');
+    await expect(row(page, 'A')).toHaveCount(0);
+    await expect(name).toBeFocused();
+  });
+
+  test('the dialog itself, where the focused element was removed while covered', async ({ page }) => {
+    await row(page, 'A').getByRole('button', { name: 'Insert' }).click();
+    await openDialog(page).getByRole('button', { name: 'Remove First Row' }).click();
+    await openDialog(page).getByRole('button', { name: 'Done' }).click();
+
+    await expect(openDialog(page)).toContainText('Rows');
+    await expectDialogFocused(page);
+  });
+});
+
+test.describe('focus returns from dialogs opened from code', () => {
+  test.beforeEach(async ({ page }) => {
+    await openPage(page, '/examples/dialog-focus');
+  });
+
+  test('a dialog opened from the page returns focus to the page button', async ({ page }) => {
+    const opener = page.getByRole('button', { name: 'Open Message' });
+    await opener.click();
+    await expect(openDialog(page)).toContainText('A dialog opened from code.');
+    await page.keyboard.press('Escape');
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+
+  test('a dialog stacked on a dialog focuses the dialog below on close, which returns focus to the page', async ({
+    page,
+  }) => {
+    const opener = page.getByRole('button', { name: 'Open Stacked Messages' });
+    await opener.click();
+    await openDialog(page).getByRole('button', { name: 'Open Second Message' }).click();
+    await expect(openDialog(page)).toContainText('A dialog from code above a dialog from code.');
+    await expectFocusInDialog(page);
+
+    await page.keyboard.press('Escape');
+    await expect(openDialog(page)).toContainText('First');
+    await expectDialogFocused(page);
+
+    await page.keyboard.press('Escape');
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+
+  test('a button that a click does not focus, as in macOS Safari and Firefox, gets focus back', async ({ page }) => {
+    const opener = page.getByRole('button', { name: 'Open Message' });
+    // a pointer press and a click without the focus a click gives the button in Chromium
+    await opener.evaluate((el) => {
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      (el as HTMLElement).click();
+    });
+    await expect(openDialog(page)).toContainText('A dialog opened from code.');
+    await page.keyboard.press('Escape');
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+});
+
+test('a dialog whose opener is removed on close leaves focus off the removed button', async ({ page }) => {
+  await openPage(page, '/examples/dialog-focus');
+  await page.getByRole('button', { name: 'Open Once', exact: true }).click();
+  await expect(openDialog(page)).toContainText('Once');
+  await page.keyboard.press('Escape');
+  await expect(openDialog(page)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Open Once', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Restore Open Once' })).toBeVisible();
+  expect(await page.evaluate(() => document.activeElement?.isConnected)).toBe(true);
+});

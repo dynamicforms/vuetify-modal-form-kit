@@ -6,6 +6,7 @@
     :width="width"
     :max-width="width"
     :fullscreen="fullScreen"
+    :eager="dialogTracker.has(sym)"
     persistent
     @mousedown="onOverlayMousedown"
     @after-enter="onAfterEnter"
@@ -58,6 +59,7 @@ import { computed, getCurrentInstance, nextTick, onMounted, onUnmounted, ref, wa
 import { useDisplay } from 'vuetify';
 
 import { DfModalProps, DfModalSlots } from './df-modal.types';
+import { focusedElement, focusWithin, interactionElements, returnFocus, trackPointer } from './dialog-focus';
 import { defaultDialogSize, resolveDialogSize } from './dialog-size';
 import modalDefaults from './modal-defaults';
 import dialogTracker from './top-modal-tracker';
@@ -139,103 +141,57 @@ function onOverlayMousedown(e: MouseEvent) {
   if ((e.target as Element).classList.contains('v-overlay__scrim')) e.preventDefault();
 }
 
-// the element focused when a dialog shown by this component opened
-const openedFrom = new Map<symbol, HTMLElement>();
-// the control focused in a dialog when a dialog above covered it, as found again by `findControl`: a hidden dialog's
-// content is rendered anew when it is shown again
-type ControlRef = { name: string; nth: number };
-const focusedWhenCovered = new Map<symbol, ControlRef>();
-
-const focusableSelector =
-  'button, [href], input, select, textarea, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
-
-// a control's tag with its label, its accessible name or its text
-function controlName(el: HTMLElement) {
-  const label =
-    (el as HTMLInputElement).labels?.[0]?.textContent ?? el.getAttribute('aria-label') ?? el.textContent ?? '';
-  return `${el.tagName}:${label.trim()}`;
-}
-
-function controlRef(content: HTMLElement, el: HTMLElement): ControlRef | undefined {
-  if (!content.contains(el)) return undefined;
-  const name = controlName(el);
-  const same = Array.from(content.querySelectorAll<HTMLElement>(focusableSelector)).filter(
-    (other) => controlName(other) === name,
-  );
-  const nth = same.indexOf(el);
-  return nth < 0 ? undefined : { name, nth };
-}
-
-function findControl(content: HTMLElement, ref: ControlRef) {
-  return Array.from(content.querySelectorAll<HTMLElement>(focusableSelector)).filter(
-    (el) => controlName(el) === ref.name,
-  )[ref.nth];
-}
-
-function focusedElement() {
-  // no document during server-side rendering
-  if (typeof document === 'undefined') return undefined;
-  const el = document.activeElement;
-  return el instanceof HTMLElement && el !== document.body ? el : undefined;
-}
-
-function isOnScreen(el: HTMLElement) {
-  return el.isConnected && el.getClientRects().length > 0;
-}
-
-// focus returns to the element the dialog opened from, unless it has moved somewhere on screen outside the dialog
-function returnFocus(el: HTMLElement | undefined) {
-  if (!el) return;
-  const content = dialogRef.value?.contentEl;
-  nextTick(() => {
-    const focused = focusedElement();
-    if (focused && isOnScreen(focused) && !content?.contains(focused)) return;
-    if (el.isConnected) el.focus({ preventScroll: true });
-  });
-}
-
-// the control to focus once the dialog's content is on screen again
-let refocusControl: ControlRef | undefined;
+// the elements the user was on when a dialog shown by this component opened
+const openedFrom = new Map<symbol, HTMLElement[]>();
+// the elements the user was on in a dialog when a dialog above covered it; a covered dialog's content stays mounted
+const focusedWhenCovered = new Map<symbol, HTMLElement[]>();
+// the elements to focus once the dialog shown again is on screen
+let refocus: HTMLElement[] | undefined;
 
 function restoreCoveredFocus() {
+  if (refocus && focusWithin(dialogRef.value?.contentEl, refocus)) refocus = undefined;
+}
+
+// focuses the dialog itself unless focus is already inside it
+function focusContent() {
   const content = dialogRef.value?.contentEl;
-  if (!refocusControl || !content || !isOnScreen(content)) return;
-  const el = findControl(content, refocusControl);
-  if (!el) return;
-  el.focus({ preventScroll: true });
-  refocusControl = undefined;
+  if (!content?.contains(focusedElement() ?? null)) focusWithin(content, []);
 }
 
 function onAfterEnter() {
   restoreCoveredFocus();
-  refocusControl = undefined;
+  refocus = undefined;
 }
 
-// a dialog that closes returns focus to the element it opened from; one shown again once the dialog above it closes
-// focuses the control that was focused when it was covered
+// a dialog that closes returns focus to where it opened from; one shown again once the dialog above it closes
+// focuses the element that was focused in it when it was covered, or its content where that element is gone
 watch(
   () => (isShown.value ? sym.value : null),
   (shown, hidden) => {
-    const focused = focusedElement();
+    const current = interactionElements();
+    const content = dialogRef.value?.contentEl;
     if (hidden) {
       if (dialogTracker.has(hidden)) {
-        const content = dialogRef.value?.contentEl;
-        const control = content && focused ? controlRef(content, focused) : undefined;
-        if (control) focusedWhenCovered.set(hidden, control);
+        focusedWhenCovered.set(
+          hidden,
+          current.filter((el) => content?.contains(el)),
+        );
       } else {
-        returnFocus(openedFrom.get(hidden));
+        returnFocus(openedFrom.get(hidden) ?? [], content);
         openedFrom.delete(hidden);
         focusedWhenCovered.delete(hidden);
       }
     }
     if (shown) {
       if (focusedWhenCovered.has(shown)) {
-        refocusControl = focusedWhenCovered.get(shown);
+        refocus = focusedWhenCovered.get(shown);
         focusedWhenCovered.delete(shown);
         // content that is already on screen takes focus now, other content once the dialog has entered
         nextTick(restoreCoveredFocus);
-      } else if (!openedFrom.has(shown) && focused) {
-        openedFrom.set(shown, focused);
+      } else {
+        if (!openedFrom.has(shown)) openedFrom.set(shown, current);
+        // a dialog that takes the place of another one on screen does not enter, so the dialog does not focus it
+        if (hidden) nextTick(() => focusContent());
       }
     }
   },
@@ -333,6 +289,7 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 onMounted(() => {
+  trackPointer();
   window.addEventListener('keydown', onKeydownCapture, true);
   document.addEventListener('keydown', onKeydown);
 });
@@ -343,8 +300,8 @@ onUnmounted(() => {
   // an api-owned entry stays: its promise is still unsettled
   if (!props.dialogId) dialogTracker.remove(sym.value);
   // <modal-view> unmounts this component when its last dialog closes
-  openedFrom.forEach((el, key) => {
-    if (!dialogTracker.has(key)) returnFocus(el);
+  openedFrom.forEach((elements, key) => {
+    if (!dialogTracker.has(key)) returnFocus(elements);
   });
 });
 
