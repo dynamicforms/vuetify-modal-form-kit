@@ -165,13 +165,16 @@ function overlayZIndex(el: Element) {
   return Number.parseFloat((el as HTMLElement).style.zIndex) || 0;
 }
 
-// overlays with a z-index above the dialog that do not take the keyboard
-const unstacked = '.v-tooltip, .v-snackbar';
+// overlays with a z-index above the dialog that do not take the key: a snackbar takes neither, a tooltip closes on
+// Escape but lets Enter through
+function isUnstacked(el: Element, key: string) {
+  return el.matches('.v-snackbar') || (key !== 'Escape' && el.matches('.v-tooltip'));
+}
 
-// true when no other active overlay is above this dialog's
-function isTopOverlay() {
+// true when no other active overlay that takes `key` is above this dialog's
+function isTopOverlay(key: string) {
   const active = Array.from(document.querySelectorAll('.v-overlay-container .v-overlay--active')).filter(
-    (el) => !el.matches(unstacked),
+    (el) => !isUnstacked(el, key),
   );
   const own = active.filter((el) => el.classList.contains(overlayClass));
   if (!own.length) return true;
@@ -179,11 +182,37 @@ function isTopOverlay() {
   return own.some((el) => overlayZIndex(el) >= top);
 }
 
+// keystrokes during which this dialog was the top overlay when they started: an overlay closed by a listener on the
+// way to the document (a select's menu on its input's keydown) is gone from the DOM before the document sees the key
+const topAtStart = new WeakSet<KeyboardEvent>();
+
+// a key that confirms text an input method is composing belongs to the input method
+function isComposing(e: KeyboardEvent) {
+  return e.isComposing || e.keyCode === 229;
+}
+
+// a control in a dialog that Enter activates
+const enterControls = 'button, a[href], [role="button"]';
+
+function onKeydownCapture(e: KeyboardEvent) {
+  if (isComposing(e)) return;
+  if (isShown.value && isTopOverlay(e.key)) topAtStart.add(e);
+}
+
+// a rich text editor (ProseMirror) prevents the default of every Escape typed into it, handled or not
+function isHandled(e: KeyboardEvent) {
+  return e.defaultPrevented && !(e.key === 'Escape' && (e.target as HTMLElement).isContentEditable);
+}
+
 function onKeydown(e: KeyboardEvent) {
-  if (!isShown.value || e.defaultPrevented || e.repeat || !isTopOverlay()) return;
+  if (!isShown.value || isComposing(e) || isHandled(e) || e.repeat) return;
+  // the dialog must be on top both when the key starts and when it arrives: a key that closes an overlay above
+  // it or opens one belongs to that overlay
+  if (!topAtStart.has(e) || !isTopOverlay(e.key)) return;
   if (e.key === 'Enter') {
     const target = e.target as HTMLElement;
     if (target.tagName === 'TEXTAREA' || target.isContentEditable) return;
+    if (target.closest(enterControls)?.closest(`.${overlayClass}`)) return;
     const action = props.actions.find((a) => renderOptions(a).defaultConfirm && isReachable(a));
     if (action) run(action, e);
   } else if (e.key === 'Escape') {
@@ -192,10 +221,12 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 onMounted(() => {
+  window.addEventListener('keydown', onKeydownCapture, true);
   document.addEventListener('keydown', onKeydown);
 });
 
 onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydownCapture, true);
   document.removeEventListener('keydown', onKeydown);
   // an api-owned entry stays: its promise is still unsettled
   if (!props.dialogId) dialogTracker.remove(sym.value);

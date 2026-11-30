@@ -43,7 +43,8 @@ features:
    and renders nothing.
 3. **Form layouts in code** — `FormBuilder` defines responsive Vuetify grid layouts in TypeScript.
 4. **Keyboard shortcuts** — `<Enter>` confirms and `<Esc>` cancels the active dialog. While an overlay above the
-   dialog is open, such as a select menu or a date picker, the key goes to that overlay.
+   dialog is open, such as a select menu, a date picker or a tooltip, one `<Esc>` closes that overlay and leaves the
+   dialog open.
 
 ## Next steps
 

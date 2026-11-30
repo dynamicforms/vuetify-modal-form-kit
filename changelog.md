@@ -25,6 +25,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `FormBuilder` rows: `density` (`'default'`, `'comfortable'`, `'compact'`) and `gap`, a size or `[x, y]`, with the
   variants `gap-sm` to `gap-xl`.
 
+### Fixed
+
+- One Escape closes one overlay: Escape over a `<df-select>` menu or a tooltip in a dialog closes the menu or the
+  tooltip and leaves the dialog open. The dialog checks that it is the topmost overlay when the key is pressed, before
+  the focused component closes its menu.
+- Escape in a `<df-rtf-editor>` inside a dialog runs the dialog's `defaultReject` action.
+- Enter on a focused button, link or `role="button"` element inside a dialog activates that control instead of running
+  the dialog's `defaultConfirm` action: a menu button opens its menu, and a focused action button runs its own action.
+- Enter and Escape that confirm or cancel text an input method (IME) composes do not run the dialog's actions.
+
 ## [0.11.3] - 2026-11-30
 
 ### Fixed

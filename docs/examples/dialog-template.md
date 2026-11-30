@@ -89,9 +89,10 @@ dialogs the `modal` service opens do. It reads them from its `actions` prop, so 
 `<df-actions>` renders. In the demo above, Enter in a field logs in and Esc cancels.
 
 A key executes an action whose `executable` is `true`: its visibility is `'full'`, it and every container above it are
-enabled, it is not `busy`, and every handler's `canExecute()` returns `true`. While an overlay above the dialog is open,
-the key goes to the overlay: Esc first closes an open `<df-select>` menu or `<df-date-time>` picker, and a second Esc
-rejects the dialog. [`<df-modal>`](/api/df-modal#keyboard-shortcuts) lists the rules.
+enabled, it is not `busy`, and every handler's `canExecute()` returns `true`. One Esc closes one overlay, the topmost
+one: Esc first closes an open `<df-select>` menu, `<df-date-time>` picker, menu or tooltip, and a second Esc rejects
+the dialog, as the [Escape and overlays](./dialog-keyboard) example shows.
+[`<df-modal>`](/api/df-modal#keyboard-shortcuts) lists the rules.
 
 <script setup>
 import ModalTemplate from '../components/modal-template.vue';

@@ -100,6 +100,7 @@ export default defineConfig({
             { text: 'form builder - responsive', link: '/examples/form-builder-responsive' },
             { text: 'modal', link: '/examples/dialog-basic' },
             { text: 'modal - template dialog', link: '/examples/dialog-template' },
+            { text: 'modal - Escape and overlays', link: '/examples/dialog-keyboard' },
           ],
         },
       ],

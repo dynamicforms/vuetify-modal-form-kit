@@ -141,7 +141,13 @@ test.describe('dialog sizes', () => {
     await expect(dialog.locator('.v-card-title')).toContainText('Resized');
 
     await dialog.getByLabel('Dialog size').click();
-    await page.locator('.v-overlay-container .v-list-item', { hasText: /^large$/ }).click();
+    const menu = page.locator('.v-overlay-container .v-overlay--active.v-menu .v-overlay__content');
+    // a click while the menu still moves into place can miss the option
+    await menu.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+    await menu.getByRole('option', { name: 'large', exact: true }).click();
+    await expect(
+      dialog.locator('.v-input', { hasText: 'Dialog size' }).locator('.v-autocomplete__selection'),
+    ).toHaveText('large');
     await expect.poll(async () => Math.round((await content.boundingBox())!.width)).toBe(800);
     await expect(dialog.locator('.v-card-title')).toContainText('Resized');
 

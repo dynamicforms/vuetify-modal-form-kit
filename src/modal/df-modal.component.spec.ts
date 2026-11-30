@@ -84,8 +84,10 @@ function openOverlay(className: string, zIndex: number) {
   return overlay;
 }
 
-function press(key: string, target?: HTMLElement) {
-  (target ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+function press(key: string, target?: HTMLElement, init: KeyboardEventInit = {}) {
+  (target ?? document.body).dispatchEvent(
+    new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }),
+  );
 }
 
 describe('DfModal', () => {
@@ -289,6 +291,70 @@ describe('DfModal', () => {
       wrapper.unmount();
     });
 
+    it('leaves Enter to a focused button or link inside a dialog', () => {
+      const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
+      const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action] });
+
+      const controls = [
+        '<button type="button"><span class="label">Menu</span></button>',
+        '<a href="#here">Link</a>',
+        '<div role="button" tabindex="0">Toggle</div>',
+      ];
+      for (const html of controls) {
+        const host = document.createElement('div');
+        host.className = 'df-modal';
+        host.innerHTML = html;
+        document.body.appendChild(host);
+        const control = host.firstElementChild as HTMLElement;
+        press('Enter', (control.querySelector('.label') as HTMLElement | null) ?? control);
+        host.remove();
+      }
+
+      expect(confirm.spy).not.toHaveBeenCalled();
+
+      // a button behind the dialog, such as the one that opened it, does not take Enter from the dialog
+      const opener = document.createElement('button');
+      document.body.appendChild(opener);
+      press('Enter', opener);
+      opener.remove();
+      expect(confirm.spy).toHaveBeenCalledTimes(1);
+      wrapper.unmount();
+    });
+
+    it('runs the confirm action on Enter in a text field that opens a picker or a menu', () => {
+      for (const popup of ['dialog', 'menu']) {
+        const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
+        const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action] });
+        const host = document.createElement('div');
+        host.className = 'df-modal';
+        host.innerHTML = `<input type="text" role="combobox" aria-haspopup="${popup}">`;
+        document.body.appendChild(host);
+        press('Enter', host.firstElementChild as HTMLElement);
+        host.remove();
+
+        expect(confirm.spy).toHaveBeenCalledTimes(1);
+        wrapper.unmount();
+      }
+    });
+
+    it('ignores Enter and Escape while an input method composes text', () => {
+      const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
+      const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
+      const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action, reject.action] });
+
+      const input = document.createElement('input');
+      document.body.appendChild(input);
+      press('Enter', input, { isComposing: true });
+      press('Escape', input, { isComposing: true });
+      press('Enter', input, { keyCode: 229 });
+      press('Escape', input, { keyCode: 229 });
+      input.remove();
+
+      expect(confirm.spy).not.toHaveBeenCalled();
+      expect(reject.spy).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+
     it('does not reach an action the user could not click', () => {
       const disabled = actionWithSpy({ label: 'Save', defaultConfirm: true });
       disabled.action.access = 'disabled';
@@ -376,16 +442,98 @@ describe('DfModal', () => {
       host.remove();
     });
 
-    it('answers the keyboard under a snackbar or a tooltip, which take no keystroke', () => {
+    it('leaves Escape to an overlay that a listener on the way closes before the key reaches the document', () => {
       const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
       const wrapper = mountModal({ modelValue: true, dialogId, actions: [reject.action] });
 
       openOverlay('df-modal', 2000);
-      // Vuetify raises the z-index of these two above the dialog and then keeps them out of the stack that orders
-      // the rest, so a raised index alone does not mean the overlay stands between the dialog and the keyboard
-      openOverlay('v-snackbar', 2010);
-      openOverlay('v-tooltip', 2020);
+      const menu = openOverlay('v-menu', 2010);
+      // a select closes its menu on its input's keydown, and the menu leaves the DOM before the document sees the key
+      const input = document.createElement('input');
+      document.body.appendChild(input);
+      input.addEventListener('keydown', () => menu.remove());
 
+      press('Escape', input);
+      expect(reject.spy).not.toHaveBeenCalled();
+
+      press('Escape', input);
+      expect(reject.spy).toHaveBeenCalledTimes(1);
+
+      input.remove();
+      wrapper.unmount();
+    });
+
+    it('leaves Enter to an overlay that a listener on the way opens', () => {
+      const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
+      const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action] });
+
+      openOverlay('df-modal', 2000);
+      const input = document.createElement('input');
+      document.body.appendChild(input);
+      input.addEventListener('keydown', () => openOverlay('v-menu', 2010), { once: true });
+
+      press('Enter', input);
+      expect(confirm.spy).not.toHaveBeenCalled();
+
+      input.remove();
+      wrapper.unmount();
+    });
+
+    it('ignores a key whose default was prevented, except Escape from a contenteditable element', () => {
+      const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
+      const wrapper = mountModal({ modelValue: true, dialogId, actions: [reject.action] });
+      const input = document.createElement('input');
+      // ProseMirror prevents the default of every Escape typed into it
+      const editor = document.createElement('div');
+      editor.contentEditable = 'true';
+      // jsdom does not implement isContentEditable
+      Object.defineProperty(editor, 'isContentEditable', { value: true });
+      document.body.append(input, editor);
+      for (const el of [input, editor]) el.addEventListener('keydown', (e) => e.preventDefault());
+
+      press('Escape', input);
+      expect(reject.spy).not.toHaveBeenCalled();
+
+      press('Escape', editor);
+      expect(reject.spy).toHaveBeenCalledTimes(1);
+
+      input.remove();
+      editor.remove();
+      wrapper.unmount();
+    });
+
+    it('answers the keyboard under a snackbar, which takes no keystroke', () => {
+      const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
+      const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
+      const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action, reject.action] });
+
+      openOverlay('df-modal', 2000);
+      // Vuetify raises a snackbar's z-index above the dialog and keeps it out of the stack that orders the rest
+      openOverlay('v-snackbar', 2010);
+
+      press('Escape');
+      press('Enter');
+      expect(reject.spy).toHaveBeenCalledTimes(1);
+      expect(confirm.spy).toHaveBeenCalledTimes(1);
+
+      wrapper.unmount();
+    });
+
+    it('leaves Escape to a tooltip above the dialog and answers Enter under it', () => {
+      const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
+      const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
+      const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action, reject.action] });
+
+      openOverlay('df-modal', 2000);
+      // Vuetify closes a tooltip on Escape
+      const tooltip = openOverlay('v-tooltip', 2020);
+
+      press('Escape');
+      press('Enter');
+      expect(reject.spy).not.toHaveBeenCalled();
+      expect(confirm.spy).toHaveBeenCalledTimes(1);
+
+      tooltip.remove();
       press('Escape');
       expect(reject.spy).toHaveBeenCalledTimes(1);
 
