@@ -240,5 +240,15 @@ test('a dialog whose opener is removed on close leaves focus off the removed but
   await expect(openDialog(page)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Open Once', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Restore Open Once' })).toBeVisible();
-  expect(await page.evaluate(() => document.activeElement?.isConnected)).toBe(true);
+  // with no dialog open, focus is on the page itself: not on the removed button, and not in the closed dialog
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body) return 'body';
+        if (!el.isConnected) return 'removed element';
+        return el.closest('.df-modal') ? 'closed dialog' : `${el.tagName}: ${el.textContent?.trim()}`;
+      }),
+    )
+    .toBe('body');
 });
