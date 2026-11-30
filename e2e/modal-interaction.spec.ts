@@ -141,7 +141,7 @@ test.describe('dialog sizes', () => {
     await expect(dialog.locator('.v-card-title')).toContainText('Resized');
 
     await dialog.getByLabel('Dialog size').click();
-    const menu = page.locator('.v-overlay-container .v-overlay--active:not(.df-modal) .v-overlay__content');
+    const menu = page.locator('.v-overlay-container .v-overlay--active.v-menu .v-overlay__content');
     // a click while the menu still moves into place can miss the option
     await menu.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
     await menu.getByRole('option', { name: 'large', exact: true }).click();

@@ -90,8 +90,8 @@ its overlay is the topmost one:
 - **Enter** executes the reachable action of the `actions` prop whose value states `defaultConfirm: true`. It does
   nothing while focus is in a `<textarea>` or a `contenteditable` element, which take Enter as a newline, or on a
   button, a link or a `role="button"` element inside a dialog, which Enter activates: a focused action button runs its
-  own action, a menu button opens its menu. Enter in a text field that opens a picker or a menu, such as
-  `<df-date-time>`, executes the action.
+  own action, a menu button opens its menu. Enter in a text field that opens a picker, such as `<df-date-time>`,
+  executes the action; a `<df-select>` takes Enter itself and opens its menu.
 - **Escape** executes the reachable action whose value states `defaultReject: true`. The dialog is `persistent`, so
   without such an action Escape does nothing.
 
