@@ -205,7 +205,7 @@ There is a [checklist](#checklist-for-0-7-3) at the end of this section.
 ### The peer ranges
 
 | Peer | Before | Now |
-|---|---|---|
+| --- | --- | --- |
 | `@dynamicforms/vue-forms` | `^0.17.0` | `^0.17.1` |
 | `@dynamicforms/vuetify-inputs` | `^0.9.1` | `^0.9.2` |
 
@@ -306,7 +306,7 @@ section.
 ### The peer ranges and the node floor
 
 | Peer | Before | Now |
-|---|---|---|
+| --- | --- | --- |
 | `@dynamicforms/vue-forms` | `^0.6.0` | `^0.17.0` |
 | `@dynamicforms/vuetify-inputs` | `^0.8.1` | `^0.9.1` |
 | `vue` | `^3.4` | `^3.5.2` |
@@ -565,7 +565,7 @@ documentation used to get wrong. There is a [checklist](#checklist-for-0-6-0) at
 ### The peer dependencies move together
 
 | Peer | Before | Now |
-|---|---|---|
+| --- | --- | --- |
 | `@dynamicforms/vue-forms` | `^0.5.0` | `^0.6.0` |
 | `@dynamicforms/vuetify-inputs` | `^0.7.13` | `^0.8.1` |
 | `vuetify` | `^3.8` | `^3.9` |

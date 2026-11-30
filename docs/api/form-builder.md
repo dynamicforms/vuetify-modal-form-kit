@@ -11,7 +11,7 @@ or a proxy that forwards to it, so calls chain. `.simple()` creates the rows, co
 `import { FormBuilder } from '@dynamicforms/vuetify-modal-form-kit'`
 
 | Method | Description |
-|---|---|
+| --- | --- |
 | `row(rowProps, rowCallback)` | Appends a new `Row`, built by `rowCallback`. `rowProps` is a [`Row` props object](#row). |
 | `simple(cols = 1)` | Returns a proxy of a [component builder](#component-builder). Each call on it (e.g. `.dfInput(...)`) adds a component in a new `12 / cols`-wide column; after `cols` components a new row starts. `.simple(newCols)` later in the chain starts a new row layout. `cols` is one of `1 \| 2 \| 3 \| 4 \| 6 \| 12`. |
 | `breakpoint(name, formCallback)` | Overrides one breakpoint (`'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`). `formCallback` receives the breakpoint's form, which has the same `row()` / `simple()` methods and is empty on the first call for that breakpoint. The callback's signature returns it; the returned value is not used. |
@@ -36,7 +36,7 @@ component. Other keys:
 Returned by `row()`'s callback.
 
 | Method | Description |
-|---|---|
+| --- | --- |
 | `col(colProps?, colCallback?)` | Appends a new `Column` with `colProps`, a [`Column` props object](#column), built by `colCallback`. Without `colCallback` the column is appended empty. |
 | `simple(cols = 1)` | Returns a proxy of a [component builder](#component-builder). Each call on it adds a component to this row in a new `12 / cols`-wide column; the columns stay in this row however many are added. |
 | `breakpoint(name, rowCallback)` | Overrides one breakpoint for this row. The callback receives the breakpoint's row, empty on the first call for that breakpoint, and returns it. |
@@ -52,7 +52,7 @@ applies there.
 Returned by `col()`'s callback.
 
 | Method | Description |
-|---|---|
+| --- | --- |
 | `component(builderCallback)` | Adds one component to this column, built with the default [component builder](#component-builder). |
 | `component(BuilderClass, builderCallback)` | As above, with the given component builder class. |
 | `simple()` | Returns a component builder proxy, so builder methods (e.g. `.dfInput(...)`) chain on the column. It takes no column count. |
@@ -71,7 +71,7 @@ per breakpoint is set with `breakpoint(name, colCallback)`; there is no `cols-md
 The object passed to `component()`'s callback (`VuetifyInputsComponentBuilder` by default).
 
 | Method | Description |
-|---|---|
+| --- | --- |
 | `generic(name, props)` | Renders a component of `<FormRender :components>`, a globally registered component or a native tag (e.g. `'h3'`) with `props`. The `FormBuilderBodyProp` symbol key in `props` sets the element's content (see the Registration Form example in [FormBuilder examples](/examples/form-builder)). |
 | `nestedForm(form)` | Embeds another `FormBuilder` layout. `toJSON()` serialises it, and `<FormRender>` renders it as a separate form that resolves its own breakpoints and uses the outer `:components` map. Nesting depth is not limited. |
 | `teleportAnchor(idRef)` | Adds a `<div>` (`generic('div', { id, style: 'display: contents' })`) that a `<Teleport :to="'#' + idRef.value">` in the application's template targets, so the field, its `v-model` and its handlers are written in the template. When `idRef.value` is empty, it is set to an id from Vue's `useId()`, which works only during a component's `setup()`; outside it Vue warns and the id stays empty. An id already in the ref is used as is, so a field declared again at another breakpoint keeps its id - see [FormBuilder examples](/examples/form-builder). |

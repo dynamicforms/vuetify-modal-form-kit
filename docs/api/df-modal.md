@@ -20,7 +20,7 @@ The dialog component. Use it to declare a dialog in a template, opened and close
 slots.
 
 | Prop | Type | Default | Description |
-|------|------|---------|-------------|
+| ------ | ------ | --------- | ------------- |
 | `modelValue` | `boolean` | `false` | Controls visibility. Use with `v-model`. |
 | `size` | `DialogSizeName` | `'default'` | `'small'`, `'medium'`, `'large'` or `'x-large'`, or one of their shorter names (see [`DialogSize`](./modal-service#dialogsize)). Each of those switches to fullscreen below its own breakpoint; `'default'` sizes itself to its content and never does. Anything else is `'default'`, with a console warning. |
 | `formControl` | `Form.Group` | — | Passed to the `body` slot as `formControl`. `df-modal` renders no form from it. |
@@ -33,13 +33,13 @@ slots.
 ## Emits
 
 | Event | Payload | Description |
-|-------|---------|-------------|
+| ------- | --------- | ------------- |
 | `update:model-value` | `boolean` | The dialog opens (`true`) or closes (`false`). Used by `v-model`. |
 
 ## Slots
 
 | Slot | Scope | Description |
-|------|-------|-------------|
+| ------ | ------- | ------------- |
 | `title` | — | Overrides the default title rendering (a `MessagesWidget` fed from the `title` prop). |
 | `body` | `{ formControl }` | The dialog's content. |
 | `errors` | `{ errors, formControl }` | Below the body. `errors` are the errors of `formControl` itself, such as a group validator's or those a submit handler wrote to it; the errors of its members are not included. They are filtered by vuetify-inputs' `useShownErrors()`: an error of origin `'server'` always, any other once the form is `touched`. By default a `<df-input-hint>` draws them; nothing is drawn where there are none. |
@@ -63,7 +63,7 @@ setDfModalDefaults({ titleColor: 'primary' });
 ```
 
 | Default | Falls back for | Description |
-|---|---|---|
+| --- | --- | --- |
 | `titleColor` | `color` | Title bar background colour applied where a dialog states none of its own. |
 | `actions` | the default actions of the `modal` service | `Partial<DialogActionFactories>`: factories that replace the built-in `close`, `yes` and `no` of `modal.message()` and `modal.yesNo()` - see [Default actions](./modal-service#default-actions). |
 
@@ -108,7 +108,7 @@ An action is reachable while its [`executable`](:vue-forms:/api/action.html) is 
 hold:
 
 | Read | Reachable when |
-|---|---|
+| --- | --- |
 | `effectiveEnabled` | `true`: the action and every container above it have `access` `'editable'`. A `Group` that is not editable takes all its actions out of reach. |
 | `visibility` | `'full'`. An action at `'hidden'`, `'invisible'` or `'suppress'` is not on screen and not reachable. |
 | `busy` | `false`. `busy` is `true` from the call to `execute()` until the run settles, so a second Enter does not start a second run. |

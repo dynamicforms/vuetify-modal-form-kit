@@ -24,7 +24,7 @@ form.simple(2).generic('df-input', { label: 'First name' }).generic('df-input', 
 `FormRenderProps` is exported, for a component that wraps `<form-render>` and forwards its props.
 
 | Prop | Type | Default | Description |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `layout` | `FormBuilder \| FormJSONResponsive` | — | The layout, as the builder or as the JSON `toJSON()` produces. JSON is read with `FormBuilder.fromJSON()`, so both render the same. A `symbol` component name, `FormBuilderName` included, is kept in an in-memory copy of the JSON but lost in a `JSON.stringify()` / `JSON.parse()` round trip. |
 | `components` | `Record<string \| symbol, any>` | `{}` | Maps the names used in `generic()` calls (e.g. `'df-input'`) to Vue components. Keys can be symbols. A name not in the map is resolved as a globally registered component or a native tag. |
 
@@ -38,7 +38,7 @@ through that entry. A `FormBuilderName` key in the given map is replaced.
 `FormRenderEmits` is exported, for a component that wraps `<form-render>` and forwards its emits.
 
 | Event | Payload | Description |
-|---|---|---|
+| --- | --- | --- |
 | `breakpoint` | `BreakpointNames` | The current breakpoint, emitted on setup and on every change. A teleport-anchored field uses it - see [Breakpoints](#breakpoints). |
 
 ## Breakpoints

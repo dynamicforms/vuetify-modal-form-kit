@@ -108,7 +108,7 @@ The library has three strings, the labels of the [default actions](/api/modal-se
 `modal.message()` and `modal.yesNo()`:
 
 | Key | English default |
-|---|---|
+| --- | --- |
 | `Close` | `Close` |
 | `Yes` | `Yes` |
 | `No` | `No` |
