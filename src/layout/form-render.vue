@@ -1,7 +1,7 @@
 <template>
   <div class="form-layout">
-    <v-row v-for="(row, rowIndex) in layoutToRender.rows" :key="rowIndex" v-bind="row.props as any">
-      <v-col v-for="(column, colIndex) in row.columns" :key="colIndex" v-bind="column.props as any">
+    <v-row v-for="(row, rowIndex) in layoutToRender.rows" :key="rowIndex" v-bind="rowBindings(row.props)">
+      <v-col v-for="(column, colIndex) in row.columns" :key="colIndex" v-bind="columnBindings(column.props)">
         <component-renderer
           v-for="(component, compIndex) in column.components"
           :key="compIndex"
@@ -20,6 +20,7 @@ import { computed, getCurrentInstance, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 
 import { FormBuilder, FormBuilderName, FormJSON } from '../core/form-layout';
+import { columnBindings, rowBindings } from '../core/form-layout/vuetify-grid';
 
 import ComponentRenderer from './component-render.vue';
 import { FormRenderEmits, FormRenderProps } from './types';

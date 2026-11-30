@@ -4,7 +4,7 @@ import { isBoolean, isObjectLike, isString } from 'lodash-es';
 
 import { Column } from './column';
 import { ComponentBuilderBase, VuetifyInputsComponentBuilder } from './component';
-import { isValidClass, isValidStyle, withBreakpointVariants } from './prop-validators';
+import { isValidClass, isValidGap, isValidStyle, withBreakpointVariants } from './prop-validators';
 import { isRuntimeProbe } from './simple-proxy';
 import {
   ColumnPropsPartial,
@@ -123,9 +123,11 @@ export class Row extends ResponsiveRenderOptions<RowBase> {
     const AllowedAlignContent = ['start', 'center', 'end', 'stretch', 'space-between', 'space-around', 'space-evenly'];
     const AllowedJustify = ['start', 'center', 'end', 'space-between', 'space-around', 'space-evenly'];
 
+    const AllowedDensity = ['default', 'comfortable', 'compact'];
+
     const validKeys = new Set<string>([
-      ...withBreakpointVariants('align', 'align-content', 'justify'),
-      'dense',
+      ...withBreakpointVariants('align', 'align-content', 'justify', 'gap'),
+      'density',
       'noGutters',
       'class',
       'style',
@@ -136,12 +138,16 @@ export class Row extends ResponsiveRenderOptions<RowBase> {
       const val = bpProps[key as keyof RowPropsPartial];
       if (!validKeys.has(key) || val === undefined) return;
 
-      if (key === 'dense' || key === 'noGutters') {
+      if (key === 'noGutters') {
         if (isBoolean(val)) result[key] = val;
+      } else if (key === 'density') {
+        if (isString(val) && AllowedDensity.includes(val)) result[key] = val as any;
       } else if (key === 'class') {
         if (isValidClass(val)) result[key] = val as any;
       } else if (key === 'style') {
         if (isValidStyle(val)) result[key] = val as any;
+      } else if (key.startsWith('gap')) {
+        if (isValidGap(val)) (<any>result)[key] = val;
         // align-content before align: the former also starts with the latter
       } else if (key.startsWith('align-content')) {
         if (isString(val) && AllowedAlignContent.includes(val)) (<any>result)[key] = val;

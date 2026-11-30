@@ -161,22 +161,50 @@ describe('Row', () => {
 
   it('keeps every row prop it declares', () => {
     const row = new Row({
-      dense: true,
+      density: 'compact',
       noGutters: true,
       align: 'center',
       'align-content': 'space-between',
       'align-content-md': 'space-around',
       justify: 'space-evenly',
+      gap: 12,
+      'gap-md': [8, '1rem'],
     });
 
     expect(row.toJSON().props).toEqual({
-      dense: true,
+      density: 'compact',
       noGutters: true,
       align: 'center',
       'align-content': 'space-between',
       'align-content-md': 'space-around',
       justify: 'space-evenly',
+      gap: 12,
+      'gap-md': [8, '1rem'],
     });
+  });
+
+  it('takes the three densities of v-row', () => {
+    expect(new Row({ density: 'default' }).toJSON().props).toEqual({ density: 'default' });
+    expect(new Row({ density: 'comfortable' }).toJSON().props).toEqual({ density: 'comfortable' });
+    expect(new Row({ density: 'compact' }).toJSON().props).toEqual({ density: 'compact' });
+    expect(new Row({ density: 'dense' as any }).toJSON().props).toEqual({});
+  });
+
+  it('drops dense, which RowProps does not declare', () => {
+    expect(new Row({ dense: true } as any).toJSON().props).toEqual({});
+  });
+
+  it('takes a gap as a size or a pair of sizes, and drops anything else', () => {
+    expect(new Row({ gap: 0 }).toJSON().props).toEqual({ gap: 0 });
+    expect(new Row({ gap: '2rem' }).toJSON().props).toEqual({ gap: '2rem' });
+    expect(new Row({ gap: [16, 0] }).toJSON().props).toEqual({ gap: [16, 0] });
+    expect(new Row({ 'gap-lg': 32 }).toJSON('lg').props).toEqual({ 'gap-lg': 32 });
+    expect(new Row({ gap: -4 }).toJSON().props).toEqual({});
+    expect(new Row({ gap: '' }).toJSON().props).toEqual({});
+    expect(new Row({ gap: [16] as any }).toJSON().props).toEqual({});
+    expect(new Row({ gap: [16, 8, 4] as any }).toJSON().props).toEqual({});
+    expect(new Row({ gap: true as any }).toJSON().props).toEqual({});
+    expect(new Row({ 'gap-xs': 8 } as any).toJSON().props).toEqual({});
   });
 
   it('drops a value the prop does not accept', () => {
@@ -218,11 +246,11 @@ describe('Row', () => {
     const row = Row.fromJSON({
       props: { class: 'row-class', style: { color: 'red' } },
       columns: [],
-      md: { props: { dense: true } },
+      md: { props: { density: 'compact' } },
     });
 
     expect(row.toJSON('sm').props).toEqual({ class: 'row-class', style: { color: 'red' } });
-    expect(row.toJSON('md').props).toEqual({ class: 'row-class', style: { color: 'red' }, dense: true });
+    expect(row.toJSON('md').props).toEqual({ class: 'row-class', style: { color: 'red' }, density: 'compact' });
   });
 
   it('lets a breakpoint restate class', () => {
@@ -304,7 +332,7 @@ describe('Row', () => {
   describe('fromJSON', () => {
     it('round-trips a serialized row', () => {
       const json = {
-        props: { dense: true },
+        props: { density: 'compact' as const },
         columns: [{ props: { cols: 6 }, components: [{ name: 'VTextField', props: { label: 'City' } }] }],
       };
 
@@ -312,15 +340,15 @@ describe('Row', () => {
     });
 
     it('reads a plain props bag', () => {
-      expect(new Row({ dense: true }).toJSON()).toEqual({ props: { dense: true }, columns: [] });
+      expect(new Row({ density: 'compact' }).toJSON()).toEqual({ props: { density: 'compact' }, columns: [] });
     });
 
     it('reads a row whose JSON names a breakpoint and nothing else', () => {
-      const row = Row.fromJSON(<any>{ sm: { props: { dense: true } } });
+      const row = Row.fromJSON(<any>{ sm: { props: { density: 'compact' } } });
 
       // `sm` is a breakpoint, not a Vuetify prop: taking the object for a props bag would file it under `props`,
       // where the props filter drops it and the override is gone
-      expect(row.toJSON('sm').props).toEqual({ dense: true });
+      expect(row.toJSON('sm').props).toEqual({ density: 'compact' });
       expect(row.toJSON().props).toEqual({});
     });
 
@@ -329,20 +357,23 @@ describe('Row', () => {
         props: {},
         columns: [],
         // 'baseline' is an align value; justify has no such alignment
-        md: { props: { justify: 'baseline' as any, dense: true } },
+        md: { props: { justify: 'baseline' as any, density: 'compact' } },
       });
 
-      expect(row.toJSON('md').props).toEqual({ dense: true });
+      expect(row.toJSON('md').props).toEqual({ density: 'compact' });
     });
 
     it('keeps the columns a breakpoint says nothing about', () => {
       const row = Row.fromJSON({
         props: {},
         columns: [{ props: { cols: 6 }, components: [] }],
-        md: { props: { dense: true } },
+        md: { props: { density: 'compact' } },
       });
 
-      expect(row.toJSON('md')).toEqual({ props: { dense: true }, columns: [{ props: { cols: 6 }, components: [] }] });
+      expect(row.toJSON('md')).toEqual({
+        props: { density: 'compact' },
+        columns: [{ props: { cols: 6 }, components: [] }],
+      });
     });
 
     it('lets a breakpoint state that the row has no columns', () => {
