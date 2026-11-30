@@ -110,6 +110,52 @@ test.describe('Escape closes the topmost overlay of a dialog', () => {
   });
 });
 
+test.describe('Enter on a focused control of a dialog', () => {
+  const actionsRun = (page: Page) => result(page).locator('.actions-run');
+
+  test.beforeEach(async ({ page }) => {
+    await openPage(page, '/examples/dialog-keyboard');
+    await page.getByRole('button', { name: 'Open Overlays Dialog' }).click();
+    await expect(openDialog(page)).toBeVisible();
+  });
+
+  test('opens the menu of a menu button and leaves the dialog open', async ({ page }) => {
+    await openDialog(page).getByRole('button', { name: 'Menu' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(overlayAbove(page).getByText('First item')).toBeVisible();
+    await expect(openDialog(page)).toContainText('Overlays');
+    await expect(result(page)).toHaveCount(0);
+
+    await page.keyboard.press('Escape');
+    await expectSecondEscapeCancels(page);
+  });
+
+  test('opens the menu of a closed select and leaves the dialog open', async ({ page }) => {
+    await openDialog(page).getByRole('combobox', { name: 'Colour' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(overlayAbove(page).getByRole('option', { name: 'green' })).toBeVisible();
+    await expect(openDialog(page)).toContainText('Overlays');
+
+    await page.keyboard.press('Escape');
+    await expectSecondEscapeCancels(page);
+  });
+
+  test("runs the focused action button's action once", async ({ page }) => {
+    await openDialog(page).getByRole('button', { name: 'Cancel' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(result(page)).toContainText('cancel');
+    await expect(actionsRun(page)).toHaveText('1');
+
+    await page.getByRole('button', { name: 'Open Overlays Dialog' }).click();
+    await openDialog(page).getByRole('button', { name: 'OK' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(result(page)).toContainText('ok');
+    await expect(actionsRun(page)).toHaveText('2');
+  });
+});
+
 test('a dialog without a reject action stays open on Escape and has no close button', async ({ page }) => {
   await openPage(page, '/examples/dialog-keyboard');
   await page.getByRole('button', { name: 'Open Done Dialog' }).click();

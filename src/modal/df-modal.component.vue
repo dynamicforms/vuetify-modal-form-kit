@@ -186,7 +186,16 @@ function isTopOverlay(key: string) {
 // way to the document (a select's menu on its input's keydown) is gone from the DOM before the document sees the key
 const topAtStart = new WeakSet<KeyboardEvent>();
 
+// a key that confirms text an input method is composing belongs to the input method
+function isComposing(e: KeyboardEvent) {
+  return e.isComposing || e.keyCode === 229;
+}
+
+// a control in a dialog that Enter activates: a button, a link, a menu activator
+const enterControls = 'button, a[href], [role="button"], [aria-haspopup]';
+
 function onKeydownCapture(e: KeyboardEvent) {
+  if (isComposing(e)) return;
   if (isShown.value && isTopOverlay(e.key)) topAtStart.add(e);
 }
 
@@ -196,13 +205,14 @@ function isHandled(e: KeyboardEvent) {
 }
 
 function onKeydown(e: KeyboardEvent) {
-  if (!isShown.value || isHandled(e) || e.repeat) return;
+  if (!isShown.value || isComposing(e) || isHandled(e) || e.repeat) return;
   // the dialog must be on top both when the key starts and when it arrives: a key that closes an overlay above
   // it or opens one belongs to that overlay
   if (!topAtStart.has(e) || !isTopOverlay(e.key)) return;
   if (e.key === 'Enter') {
     const target = e.target as HTMLElement;
     if (target.tagName === 'TEXTAREA' || target.isContentEditable) return;
+    if (target.closest(enterControls)?.closest(`.${overlayClass}`)) return;
     const action = props.actions.find((a) => renderOptions(a).defaultConfirm && isReachable(a));
     if (action) run(action, e);
   } else if (e.key === 'Escape') {

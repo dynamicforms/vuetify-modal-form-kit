@@ -84,8 +84,10 @@ function openOverlay(className: string, zIndex: number) {
   return overlay;
 }
 
-function press(key: string, target?: HTMLElement) {
-  (target ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+function press(key: string, target?: HTMLElement, init: KeyboardEventInit = {}) {
+  (target ?? document.body).dispatchEvent(
+    new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }),
+  );
 }
 
 describe('DfModal', () => {
@@ -286,6 +288,55 @@ describe('DfModal', () => {
       textarea.remove();
 
       expect(confirm.spy).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+
+    it('leaves Enter to a focused button, link or menu activator inside a dialog', () => {
+      const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
+      const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action] });
+
+      const controls = [
+        '<button type="button"><span class="label">Menu</span></button>',
+        '<a href="#here">Link</a>',
+        '<div role="button" tabindex="0">Toggle</div>',
+        '<div aria-haspopup="menu" tabindex="0">Opens a menu</div>',
+      ];
+      for (const html of controls) {
+        const host = document.createElement('div');
+        host.className = 'df-modal';
+        host.innerHTML = html;
+        document.body.appendChild(host);
+        const control = host.firstElementChild as HTMLElement;
+        press('Enter', (control.querySelector('.label') as HTMLElement | null) ?? control);
+        host.remove();
+      }
+
+      expect(confirm.spy).not.toHaveBeenCalled();
+
+      // a button behind the dialog, such as the one that opened it, does not take Enter from the dialog
+      const opener = document.createElement('button');
+      document.body.appendChild(opener);
+      press('Enter', opener);
+      opener.remove();
+      expect(confirm.spy).toHaveBeenCalledTimes(1);
+      wrapper.unmount();
+    });
+
+    it('ignores Enter and Escape while an input method composes text', () => {
+      const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
+      const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
+      const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action, reject.action] });
+
+      const input = document.createElement('input');
+      document.body.appendChild(input);
+      press('Enter', input, { isComposing: true });
+      press('Escape', input, { isComposing: true });
+      press('Enter', input, { keyCode: 229 });
+      press('Escape', input, { keyCode: 229 });
+      input.remove();
+
+      expect(confirm.spy).not.toHaveBeenCalled();
+      expect(reject.spy).not.toHaveBeenCalled();
       wrapper.unmount();
     });
 

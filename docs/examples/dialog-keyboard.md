@@ -12,6 +12,8 @@ dialog opened from a dialog closes on its own Escape, and the dialog under it is
   closes. A second Escape cancels the dialog.
 - **Menu and tooltip** - a `v-menu` opened from the Menu button, and the tooltip of the Tooltip button, close on
   Escape in the same way.
+- **Enter on a focused control** - Tab to the Menu button and press Enter: the menu opens and the dialog stays. Enter
+  on a focused Cancel or OK button runs that button's action; the result counts the actions run.
 - **Rich text editor** - a menu of the editor's toolbar closes on Escape; with no menu open, Escape in the editor
   cancels the dialog.
 - **Nested dialog** - Open Nested Dialog opens a `modal.yesNo()` above the template dialog. Escape answers it with

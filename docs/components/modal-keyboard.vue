@@ -31,6 +31,8 @@
     <v-alert v-if="lastResult" color="info" variant="tonal" class="mt-4">
       Last result:
       <strong>{{ lastResult }}</strong>
+      · actions run:
+      <span class="actions-run">{{ actionsRun }}</span>
     </v-alert>
 
     <df-modal v-model="overlaysOpen" :title="overlaysTitle" :actions="overlaysActions" size="large">
@@ -85,6 +87,7 @@ import { DfModal, modal, ModalView } from '../../src';
 const overlaysTitle = new RenderableValue('Overlays');
 const doneTitle = new RenderableValue('Done only');
 const lastResult = ref<string | null>(null);
+const actionsRun = ref(0);
 const overlaysOpen = ref(false);
 const doneOpen = ref(false);
 
@@ -101,6 +104,7 @@ function closingAction(name: string, label: string, flags: Record<string, boolea
   action.registerAction(
     new ExecuteAction((self, supr, ...params) => {
       lastResult.value = name;
+      actionsRun.value += 1;
       close();
       return supr(self, ...params);
     }),
