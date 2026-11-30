@@ -376,16 +376,98 @@ describe('DfModal', () => {
       host.remove();
     });
 
-    it('answers the keyboard under a snackbar or a tooltip, which take no keystroke', () => {
+    it('leaves Escape to an overlay that a listener on the way closes before the key reaches the document', () => {
       const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
       const wrapper = mountModal({ modelValue: true, dialogId, actions: [reject.action] });
 
       openOverlay('df-modal', 2000);
-      // Vuetify raises the z-index of these two above the dialog and then keeps them out of the stack that orders
-      // the rest, so a raised index alone does not mean the overlay stands between the dialog and the keyboard
-      openOverlay('v-snackbar', 2010);
-      openOverlay('v-tooltip', 2020);
+      const menu = openOverlay('v-menu', 2010);
+      // a select closes its menu on its input's keydown, and the menu leaves the DOM before the document sees the key
+      const input = document.createElement('input');
+      document.body.appendChild(input);
+      input.addEventListener('keydown', () => menu.remove());
 
+      press('Escape', input);
+      expect(reject.spy).not.toHaveBeenCalled();
+
+      press('Escape', input);
+      expect(reject.spy).toHaveBeenCalledTimes(1);
+
+      input.remove();
+      wrapper.unmount();
+    });
+
+    it('leaves Enter to an overlay that a listener on the way opens', () => {
+      const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
+      const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action] });
+
+      openOverlay('df-modal', 2000);
+      const input = document.createElement('input');
+      document.body.appendChild(input);
+      input.addEventListener('keydown', () => openOverlay('v-menu', 2010), { once: true });
+
+      press('Enter', input);
+      expect(confirm.spy).not.toHaveBeenCalled();
+
+      input.remove();
+      wrapper.unmount();
+    });
+
+    it('ignores a key whose default was prevented, except Escape from a contenteditable element', () => {
+      const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
+      const wrapper = mountModal({ modelValue: true, dialogId, actions: [reject.action] });
+      const input = document.createElement('input');
+      // ProseMirror prevents the default of every Escape typed into it
+      const editor = document.createElement('div');
+      editor.contentEditable = 'true';
+      // jsdom does not implement isContentEditable
+      Object.defineProperty(editor, 'isContentEditable', { value: true });
+      document.body.append(input, editor);
+      for (const el of [input, editor]) el.addEventListener('keydown', (e) => e.preventDefault());
+
+      press('Escape', input);
+      expect(reject.spy).not.toHaveBeenCalled();
+
+      press('Escape', editor);
+      expect(reject.spy).toHaveBeenCalledTimes(1);
+
+      input.remove();
+      editor.remove();
+      wrapper.unmount();
+    });
+
+    it('answers the keyboard under a snackbar, which takes no keystroke', () => {
+      const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
+      const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
+      const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action, reject.action] });
+
+      openOverlay('df-modal', 2000);
+      // Vuetify raises a snackbar's z-index above the dialog and keeps it out of the stack that orders the rest
+      openOverlay('v-snackbar', 2010);
+
+      press('Escape');
+      press('Enter');
+      expect(reject.spy).toHaveBeenCalledTimes(1);
+      expect(confirm.spy).toHaveBeenCalledTimes(1);
+
+      wrapper.unmount();
+    });
+
+    it('leaves Escape to a tooltip above the dialog and answers Enter under it', () => {
+      const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
+      const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
+      const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action, reject.action] });
+
+      openOverlay('df-modal', 2000);
+      // Vuetify closes a tooltip on Escape
+      const tooltip = openOverlay('v-tooltip', 2020);
+
+      press('Escape');
+      press('Enter');
+      expect(reject.spy).not.toHaveBeenCalled();
+      expect(confirm.spy).toHaveBeenCalledTimes(1);
+
+      tooltip.remove();
       press('Escape');
       expect(reject.spy).toHaveBeenCalledTimes(1);
 

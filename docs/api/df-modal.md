@@ -92,13 +92,19 @@ its overlay is the topmost one:
 - **Escape** executes the reachable action whose value states `defaultReject: true`. The dialog is `persistent`, so
   without such an action Escape does nothing.
 
-Key repeats and keystrokes whose default was already prevented are ignored: one press starts one run.
+Key repeats and keystrokes whose default was already prevented are ignored: one press starts one run. Escape from a
+`contenteditable` element is the exception: a rich text editor (ProseMirror, used by `<df-rtf-editor>`) prevents the
+default of every Escape typed into it, so the prevented default does not mean the editor used the key. A component
+inside such an editor that takes Escape for itself stops its propagation.
 
-An overlay above the dialog - a `<df-select>` menu, a `<df-date-time>` picker - is a Vuetify overlay of its own.
-Vuetify closes it on Escape from a `window` listener without calling `preventDefault()`, so the dialog receives the
-same keystroke. The dialog's overlay root has the class `df-modal`, and Enter and Escape act only while an overlay of
-that class has the highest z-index in `.v-overlay-container`; tooltips and snackbars are not counted. Closing a menu
-and then the dialog takes two Escapes.
+One Escape closes one overlay, the topmost one. An overlay above the dialog - a `<df-select>` menu, a `<df-date-time>`
+picker, a `v-menu`, a tooltip, a dialog opened from this dialog - takes the key, and the dialog stays open; the next
+Escape reaches the dialog. The dialog's overlay root has the class `df-modal`, and Enter and Escape act only while an
+overlay of that class has the highest z-index of the active overlays in `.v-overlay-container`, both when the key is
+pressed and when it reaches the document. The first check runs in the capture phase on `window`, before the
+component that has focus sees the key: a select closes its menu on its input's `keydown`, and the menu is gone by the
+time the key reaches the document. The second check leaves a key that opens an overlay to that overlay. Snackbars
+are not counted; tooltips are counted for Escape, which closes them, and not for Enter.
 
 Vuetify gives each overlay the next z-index of its stack when the overlay activates, so the active overlay with the
 highest z-index is the topmost one on screen and the one a click reaches. The keyboard reaches the same dialog as the

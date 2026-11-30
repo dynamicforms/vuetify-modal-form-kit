@@ -14,6 +14,11 @@ Dialogs opened from code through the `modal` service, and an open dialog changed
 
 A `<df-modal>` declared in a template, with its actions rendered by `<df-actions>`.
 
+## [Modal - Escape and overlays](./dialog-keyboard)
+
+Escape in a dialog that holds a select, a date picker, a menu, a tooltip, a rich text editor and a dialog of its own,
+and in a dialog without a reject action.
+
 ## [FormBuilder](./form-builder)
 
 A layout built with `FormBuilder` and rendered by `<form-render>`.
