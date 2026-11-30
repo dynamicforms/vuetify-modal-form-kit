@@ -11,7 +11,8 @@ export default defineConfig({
     vue(),
     dts({
       tsconfigPath: './tsconfig.build.json',
-      rollupTypes: true,
+      bundleTypes: true,
+      processor: 'vue',
       // fails the build when the generated declarations import a type by a node_modules path,
       // which does not resolve in a consumer's installation
       afterBuild: (emittedFiles) => {
