@@ -18,7 +18,7 @@ const result = await modal.message('Done', 'Your changes have been saved.');
 ## Methods
 
 | Method | Signature | Description |
-|---|---|---|
+| --- | --- | --- |
 | `message` | `message(title, message, options?)` | Shows a message dialog. Gets a single `close` action unless `options.actions` or `options.form` states an action that is [drawn](#actions). |
 | `yesNo` | `yesNo(title, message, options?)` | Shows a confirmation dialog with `yes` / `no` actions unless `options.actions` or `options.form` states an action that is [drawn](#actions). |
 | `custom` | `custom(title, component, componentProps, options?)` | `message()` with a component and its `componentProps` as the body - see [`custom()`](#custom). |
@@ -51,7 +51,7 @@ if ((await modal.custom('Call', ContactPicker, { clubId }, { model: { contactId 
 ## Properties
 
 | Property | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `openCount` | `number` (read-only) | The number of dialogs on the stack: those `message()`, `yesNo()` and `custom()` opened that have not settled, whether or not a `<modal-view>` is mounted, and every [`<df-modal>`](./df-modal) used directly whose `v-model` is `true`. `0` when there are none. Reactive: a `computed`, `watch` or render function that reads it re-runs when a dialog opens or closes. |
 
 ## `CloseablePromise`
@@ -63,7 +63,7 @@ member of `options.form`, otherwise its key in `options.actions` (e.g. `'close'`
 `Action`'s value is not used for this. The promise also has:
 
 | Member | Description |
-|---|---|
+| --- | --- |
 | `.close(value)` | Closes the dialog and resolves the promise with `value`. On a settled dialog it does nothing. |
 | `.dialogId` | `symbol` identifying this dialog in the internal stack. |
 | `.payload` | What the executor of the settling action returned. `undefined` before the dialog settles, when `.close(value)` settled it, and where the executor returned `null` or `undefined`. |
@@ -125,7 +125,7 @@ if ((await dialog) === 'save') {
 `.props` holds the dialog's properties. Each one is reactive, and a write changes the dialog on screen:
 
 | Property | Read as | Written as |
-|---|---|---|
+| --- | --- | --- |
 | `title`, `message` | `RenderableValue` | anything `title` and `message` accept in a [method](#methods) |
 | `size` | `DialogSize` | `DialogSizeName`; a name of no size is `'default'` |
 | `form` | `Form.Group \| undefined` | the same |
@@ -164,7 +164,7 @@ function next() {
 Passed as the last argument to `message()` / `yesNo()` / `custom()`.
 
 | Option | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `form` | `Form.Group` | A `@dynamicforms/vue-forms` group drawn in the dialog body, one input per `Field` member - see [the generated layout](./modal-view#the-generated-layout). Its `Action` members are the dialog's buttons - see [Actions](#actions). |
 | `actions` | `FormActions` (`Record<string, Form.Action>`) | The dialog's actions, keyed by name, merged over the default ones (`close`, or `yes` / `no`). The default ones are added only where none of the caller's actions is drawn - see [Actions](#actions). An action given here and as a member of `form` settles the dialog with its field name - see [Which name settles the dialog](#which-name-settles-the-dialog). |
 | `size` | `DialogSizeName` | `'small'`, `'medium'`, `'large'` or `'x-large'`, or one of their shorter names - see [`DialogSize`](#dialogsize). Defaults to `'default'`. |
@@ -252,7 +252,7 @@ executor's result does not settle it.
 for every dialog. `defaultDialogActions` holds the built-in factories:
 
 | Factory | Name | Label | Icon | Flags | Colour |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | `close` | `close` | `Close` | `mdi-close` | `defaultConfirm`, `defaultReject` | the `defaultConfirm` one of `<df-actions>` |
 | `yes` | `yes` | `Yes` | `mdi-check` | `defaultConfirm` | `success` |
 | `no` | `no` | `No` | `mdi-close` | `defaultReject` | `error` |
@@ -290,7 +290,7 @@ setDfModalDefaults({
 shorter names.
 
 | Size | Shorter names | Width | Fullscreen below |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `'small'` | `'sm'`, `'modal-sm'` | 400px | `sm` |
 | `'medium'` | `'md'`, `'modal-md'` | 600px | `md` |
 | `'large'` | `'lg'`, `'modal-lg'` | 800px | `lg` |

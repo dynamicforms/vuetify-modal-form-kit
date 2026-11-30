@@ -10,7 +10,7 @@
             <v-col cols="12" md="6">
               <v-card variant="outlined" class="pa-4 mb-4">
                 <v-card-title class="text-subtitle-1 px-0">Message Dialog</v-card-title>
-                <v-card-text class="px-0"> Simple dialog with information message and a close button. </v-card-text>
+                <v-card-text class="px-0">Simple dialog with information message and a close button.</v-card-text>
                 <v-card-actions class="px-0">
                   <v-btn color="primary" prepend-icon="mdi-information-outline" @click="showMessage">
                     Show Message
@@ -22,7 +22,7 @@
             <v-col cols="12" md="6">
               <v-card variant="outlined" class="pa-4 mb-4">
                 <v-card-title class="text-subtitle-1 px-0">Confirmation Dialog</v-card-title>
-                <v-card-text class="px-0"> Dialog with Yes/No options for confirmation. </v-card-text>
+                <v-card-text class="px-0">Dialog with Yes/No options for confirmation.</v-card-text>
                 <v-card-actions class="px-0">
                   <v-btn color="warning" prepend-icon="mdi-alert-outline" @click="showConfirmation">
                     Show Confirmation
@@ -34,9 +34,9 @@
             <v-col cols="12" md="6">
               <v-card variant="outlined" class="pa-4 mb-4">
                 <v-card-title class="text-subtitle-1 px-0">Form Dialog</v-card-title>
-                <v-card-text class="px-0"> Dialog with a form including validation. </v-card-text>
+                <v-card-text class="px-0">Dialog with a form including validation.</v-card-text>
                 <v-card-actions class="px-0">
-                  <v-btn color="success" prepend-icon="mdi-form-select" @click="showFormDialog"> Show Form </v-btn>
+                  <v-btn color="success" prepend-icon="mdi-form-select" @click="showFormDialog">Show Form</v-btn>
                 </v-card-actions>
               </v-card>
             </v-col>
@@ -62,7 +62,8 @@
         </div>
 
         <v-alert v-if="dialogResult" color="info" variant="tonal" class="mt-4">
-          Last dialog result: <strong>{{ dialogResult }}</strong>
+          Last dialog result:
+          <strong>{{ dialogResult }}</strong>
         </v-alert>
       </v-card-text>
     </v-card>

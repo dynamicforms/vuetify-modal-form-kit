@@ -36,7 +36,7 @@ export default defineNuxtConfig({
 ## What the server renders
 
 | Component | On the server and until it is mounted | After it is mounted |
-|---|---|---|
+| --- | --- | --- |
 | `form-render`, `component-render` | The layout of the breakpoint of Vuetify's `ssr.clientWidth`; the base layout where it is not given | The layout of the browser's breakpoint |
 | `modal-view`, `df-modal` | Nothing | The dialog |
 

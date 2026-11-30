@@ -6,13 +6,22 @@
         <v-alert type="info" variant="tonal" border="start" class="mb-4">
           Resize your browser window to see how the form layout adapts to different screen sizes.
           <ul class="mt-2">
-            <li><strong>xs:</strong> the base layout</li>
-            <li><strong>sm, md, lg:</strong> a layout of their own</li>
-            <li><strong>xl:</strong> the lg layout</li>
+            <li>
+              <strong>xs:</strong>
+              the base layout
+            </li>
+            <li>
+              <strong>sm, md, lg:</strong>
+              a layout of their own
+            </li>
+            <li>
+              <strong>xl:</strong>
+              the lg layout
+            </li>
           </ul>
         </v-alert>
 
-        <v-chip class="mb-4" color="primary"> Current breakpoint: {{ currentBreakpoint }} </v-chip>
+        <v-chip class="mb-4" color="primary">Current breakpoint: {{ currentBreakpoint }}</v-chip>
 
         <form-render :layout="formBuilder" :components="components" />
       </v-card-text>

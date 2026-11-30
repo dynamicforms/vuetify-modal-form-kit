@@ -4,8 +4,13 @@
       <v-card-title class="text-subtitle-1 px-0">Template Dialog (&lt;df-modal&gt;)</v-card-title>
       <v-card-text class="px-0">
         Declared directly in the component's template instead of being opened from code. The actions are still built
-        with <code>new Action()</code> and rendered through <code>&lt;df-actions&gt;</code>, so they look and behave
-        exactly like the dialogs opened via <code>modal.*</code> above.
+        with
+        <code>new Action()</code>
+        and rendered through
+        <code>&lt;df-actions&gt;</code>
+        and so look and behave exactly like the dialogs opened via
+        <code>modal.*</code>
+        above.
       </v-card-text>
       <v-card-actions class="px-0">
         <v-btn color="primary" prepend-icon="mdi-login" @click="isOpen = true">Open Login Dialog</v-btn>
@@ -13,7 +18,8 @@
     </v-card>
 
     <v-alert v-if="lastResult" color="info" variant="tonal" class="mt-4">
-      Last result: <strong>{{ lastResult }}</strong>
+      Last result:
+      <strong>{{ lastResult }}</strong>
     </v-alert>
 
     <df-modal v-model="isOpen" :title="title" :actions="actions" icon="mdi-login">

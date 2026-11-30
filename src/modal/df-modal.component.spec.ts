@@ -7,8 +7,9 @@ import {
   ValidationError,
   Validators,
 } from '@dynamicforms/vue-forms';
-import { Action } from '@dynamicforms/vuetify-inputs';
+import { Action, RenderableValue } from '@dynamicforms/vuetify-inputs';
 import { flushPromises, mount } from '@vue/test-utils';
+import { omit } from 'lodash-es';
 import { vi } from 'vitest';
 import { nextTick } from 'vue';
 import { createVuetify } from 'vuetify';
@@ -525,6 +526,28 @@ describe('DfModal', () => {
 
       press('Enter');
       expect(confirm.spy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('title', () => {
+    function mountWithMessages(props: ModalProps & { title?: RenderableValue }) {
+      return mount(DfModal, { props, global: { stubs: omit(stubs, 'MessagesWidget'), plugins: [createVuetify()] } });
+    }
+
+    it('renders the title bar without text where no title is set', () => {
+      const wrapper = mountWithMessages({ modelValue: true });
+
+      expect(wrapper.findComponent(stubs.VSheet).text()).toBe('');
+
+      wrapper.unmount();
+    });
+
+    it('renders the title text', () => {
+      const wrapper = mountWithMessages({ modelValue: true, title: new RenderableValue('Edit member') });
+
+      expect(wrapper.findComponent(stubs.VSheet).text()).toContain('Edit member');
+
+      wrapper.unmount();
     });
   });
 

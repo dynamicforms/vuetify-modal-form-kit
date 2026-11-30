@@ -184,6 +184,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # jsdom 29 and later need a newer node than the floor; jsdom is only the test environment of this job
+      - name: Install a jsdom that runs on the node floor
+        run: npm install --no-save jsdom@^26
+
       - name: Build library
         run: npm run build
 
