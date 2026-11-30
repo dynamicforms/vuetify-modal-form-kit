@@ -191,8 +191,8 @@ function isComposing(e: KeyboardEvent) {
   return e.isComposing || e.keyCode === 229;
 }
 
-// a control in a dialog that Enter activates: a button, a link, a menu activator
-const enterControls = 'button, a[href], [role="button"], [aria-haspopup]';
+// a control in a dialog that Enter activates
+const enterControls = 'button, a[href], [role="button"]';
 
 function onKeydownCapture(e: KeyboardEvent) {
   if (isComposing(e)) return;

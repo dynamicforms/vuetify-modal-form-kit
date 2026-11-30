@@ -291,7 +291,7 @@ describe('DfModal', () => {
       wrapper.unmount();
     });
 
-    it('leaves Enter to a focused button, link or menu activator inside a dialog', () => {
+    it('leaves Enter to a focused button or link inside a dialog', () => {
       const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
       const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action] });
 
@@ -299,7 +299,6 @@ describe('DfModal', () => {
         '<button type="button"><span class="label">Menu</span></button>',
         '<a href="#here">Link</a>',
         '<div role="button" tabindex="0">Toggle</div>',
-        '<div aria-haspopup="menu" tabindex="0">Opens a menu</div>',
       ];
       for (const html of controls) {
         const host = document.createElement('div');
@@ -320,6 +319,22 @@ describe('DfModal', () => {
       opener.remove();
       expect(confirm.spy).toHaveBeenCalledTimes(1);
       wrapper.unmount();
+    });
+
+    it('runs the confirm action on Enter in a text field that opens a picker or a menu', () => {
+      for (const popup of ['dialog', 'menu']) {
+        const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
+        const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action] });
+        const host = document.createElement('div');
+        host.className = 'df-modal';
+        host.innerHTML = `<input type="text" role="combobox" aria-haspopup="${popup}">`;
+        document.body.appendChild(host);
+        press('Enter', host.firstElementChild as HTMLElement);
+        host.remove();
+
+        expect(confirm.spy).toHaveBeenCalledTimes(1);
+        wrapper.unmount();
+      }
     });
 
     it('ignores Enter and Escape while an input method composes text', () => {

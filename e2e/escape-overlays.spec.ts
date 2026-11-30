@@ -140,6 +140,22 @@ test.describe('Enter on a focused control of a dialog', () => {
     await expectSecondEscapeCancels(page);
   });
 
+  test('in the date field runs the confirm action, with a typed date and with focus alone', async ({ page }) => {
+    const due = openDialog(page).getByLabel('Due date');
+    await due.focus();
+    await page.keyboard.type('2026-12-24');
+    await page.keyboard.press('Enter');
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(result(page)).toContainText('ok');
+    await expect(actionsRun(page)).toHaveText('1');
+
+    await page.getByRole('button', { name: 'Open Overlays Dialog' }).click();
+    await openDialog(page).getByLabel('Due date').focus();
+    await page.keyboard.press('Enter');
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(actionsRun(page)).toHaveText('2');
+  });
+
   test("runs the focused action button's action once", async ({ page }) => {
     await openDialog(page).getByRole('button', { name: 'Cancel' }).focus();
     await page.keyboard.press('Enter');
