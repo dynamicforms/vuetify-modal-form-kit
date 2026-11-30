@@ -29,7 +29,7 @@
             style="right: 0.25em"
             @click="(e: MouseEvent) => onClose(e)"
           >
-            <v-icon icon="mdi-close" />
+            <v-icon icon="$close" />
           </v-btn>
         </v-sheet>
       </v-card-title>
