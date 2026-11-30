@@ -291,11 +291,14 @@ shorter names.
 
 | Size | Shorter names | Width | Fullscreen below |
 | --- | --- | --- | --- |
-| `'small'` | `'sm'`, `'modal-sm'` | 400px | `sm` |
-| `'medium'` | `'md'`, `'modal-md'` | 600px | `md` |
-| `'large'` | `'lg'`, `'modal-lg'` | 800px | `lg` |
-| `'x-large'` | `'xl'`, `'modal-xl'` | 1140px | `xl` |
+| `'small'` | `'sm'`, `'modal-sm'` | 400px | `sm` (600px) |
+| `'medium'` | `'md'`, `'modal-md'` | 600px | `md` (840px) |
+| `'large'` | `'lg'`, `'modal-lg'` | 800px | `lg` (1145px) |
+| `'x-large'` | `'xl'`, `'modal-xl'` | 1140px | `xl` (1545px) |
 | `'default'` | none | the content's | never |
+
+The breakpoints are Vuetify's display breakpoints; the widths in brackets are Vuetify 4's default thresholds, which
+`display.thresholds` in `createVuetify` changes.
 
 `DialogSizeName` is typed so that an editor lists the five sizes and accepts the shorter names.
 `resolveDialogSize(name)` returns the size a name names. Anything that names none resolves to `'default'`, with a

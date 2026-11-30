@@ -42,10 +42,20 @@ Returned by `row()`'s callback.
 | `breakpoint(name, rowCallback)` | Overrides one breakpoint for this row. The callback receives the breakpoint's row, empty on the first call for that breakpoint, and returns it. |
 | `Row.fromJSON(json)` | Static. Reads an entry of `toJSON()`'s `rows[]` into a `Row`; a `Row` is returned unchanged. |
 
-Row props (all optional): `align`, `align-content`, `justify` (Vuetify's `v-row` alignment values, e.g. `'center'`,
-`'space-between'`), `dense`, `noGutters`, `class`, `style`, plus breakpoint-suffixed variants of the three
-alignment props from `sm` up (`align-md`, `justify-lg`, ...). `<v-row>` has no `xs` variant; the unsuffixed prop
-applies there.
+Row props (all optional):
+
+- `density` - `'default'`, `'comfortable'` or `'compact'`: the space between the row's columns, 24px, 16px or 8px
+  (Vuetify's `v-row` `density`). Without it the row has the default spacing.
+- `gap` - the space between the columns instead of the density's: a size, or `[x, y]` for the horizontal and vertical
+  space. A size is a number of pixels or a CSS length (`'1rem'`). `gap-sm` to `gap-xl` set it from that breakpoint up.
+- `noGutters` - no space between the columns.
+- `align`, `align-content`, `justify` - Vuetify's alignment values (`'center'`, `'space-between'`, ...), with the
+  breakpoint-suffixed variants from `sm` up (`align-md`, `justify-lg`, ...). `<form-render>` renders them as Vuetify's
+  utility classes on the `<v-row>`: `align-center`, `align-md-end`, `align-content-start`, `justify-space-between`.
+- `class`, `style`.
+
+`<v-row>` has no `xs` variant; the unsuffixed prop applies there. A value a prop does not take is dropped from the
+serialised props.
 
 ## `Column`
 
@@ -59,12 +69,19 @@ Returned by `col()`'s callback.
 | `breakpoint(name, colCallback)` | Overrides one breakpoint for this column. The callback receives the breakpoint's column, empty on the first call for that breakpoint, with its Vuetify props under `.props`, and returns it: `.breakpoint('sm', (col) => { col.props.cols = 12; return col; })`. |
 | `Column.fromJSON(json)` | Static. Reads an entry of `toJSON()`'s `columns[]` into a `Column`; a `Column` is returned unchanged. |
 
-Column props (all optional): `cols` (a number, `'auto'` or a boolean; without it `<v-col>` sizes the column
-automatically), `offset` (an integer 0 to 11), `order` (an integer 0 to 12, `'first'` or `'last'`), `alignSelf`,
-`class`, `style`. `<v-col>` renders `offset` and `order` as the classes `offset-<value>` / `order-<value>`; a value
-outside these ranges has no class in Vuetify's stylesheet and is dropped from the serialised props. `offset-md`,
-`order-lg` and the other breakpoint-suffixed variants, from `sm` up, set Vuetify's `offsetMd` / `orderLg` props. A width
-per breakpoint is set with `breakpoint(name, colCallback)`; there is no `cols-md` key.
+Column props (all optional):
+
+- `cols` - a number, `'auto'` or a boolean; without it `<v-col>` sizes the column automatically. A width per breakpoint
+  is set with `breakpoint(name, colCallback)`; there is no `cols-md` key.
+- `offset` - an integer 0 to 11, with the variants `offset-sm` to `offset-xl`. `<v-col>` renders it as its class
+  `v-col--offset-<value>` / `v-col--offset-<bp>-<value>`.
+- `order` - an integer 0 to 12, `'first'` or `'last'`, with the variants `order-sm` to `order-xl`. `<form-render>`
+  renders it as Vuetify's utility class `order-<value>` / `order-<bp>-<value>`.
+- `alignSelf` - `'start'`, `'end'`, `'center'`, `'auto'`, `'baseline'` or `'stretch'`, rendered as the utility class
+  `align-self-<value>`.
+- `class`, `style`.
+
+A value outside these ranges has no class in Vuetify's stylesheet and is dropped from the serialised props.
 
 ## Component builder
 

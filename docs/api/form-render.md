@@ -3,7 +3,8 @@
 `import { FormRender } from '@dynamicforms/vuetify-modal-form-kit'`
 
 Renders a [`FormBuilder`](./form-builder) layout as a Vuetify grid: one `<v-row>` per row, one `<v-col>` per
-column, and one [`<component-render>`](./component-render) per component in it.
+column, and one [`<component-render>`](./component-render) per component in it. The [row](./form-builder#row) and
+[column](./form-builder#column) props are bound onto them, the alignment and the order as Vuetify's utility classes.
 
 ```vue
 <template>
