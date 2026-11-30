@@ -82,6 +82,20 @@ from `modal.yesNo()`.
 To give a dialog an `x`, give it a `defaultReject` action, e.g. `defaultDialogActions.close()`; the same action answers
 Escape. There is no prop for the `x`: the button and the keystroke are present or absent together.
 
+## Focus
+
+A shown dialog keeps focus inside it:
+
+- Tab and Shift+Tab cycle through the dialog's controls: Tab on the last one moves to the first, Shift+Tab on the
+  first to the last. Controls of the page behind the scrim are not reached.
+- A click on the scrim leaves focus on the focused control.
+- A select menu, a date picker, a `v-menu` or a dialog opened from the dialog takes focus while it is open. Tab in a
+  `<df-select>` with its menu open moves on to the next control of the dialog.
+- A dialog that closes returns focus to the element that was focused when it opened, unless focus has moved to an
+  element on screen outside the dialog.
+- A dialog shown again when the dialog above it closes focuses the control that was focused when it was covered: the
+  control with the same tag and label, or the dialog itself where the control is gone.
+
 ## Keyboard shortcuts
 
 `df-modal` listens to `keydown` on the document while it is mounted, and acts on a key only while it is shown and

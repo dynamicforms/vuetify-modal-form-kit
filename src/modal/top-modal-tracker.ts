@@ -16,6 +16,11 @@ class DialogTracker {
     return this.stack.length;
   }
 
+  /** Whether the dialog is on the stack. */
+  has(sym: symbol): boolean {
+    return this.stack.includes(sym);
+  }
+
   isTop(sym: symbol): ComputedRef<boolean> {
     return computed(() => this.currentRef.value === sym);
   }

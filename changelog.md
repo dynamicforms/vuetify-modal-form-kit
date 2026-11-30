@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.1] - 2026-11-30
+
+### Fixed
+
+- A dialog keeps focus inside it: Tab and Shift+Tab cycle through its controls instead of reaching the page behind
+  the scrim, and a click on the scrim leaves focus on the focused control. A dialog that closes returns focus to the
+  element focused when it opened; a dialog shown again when the dialog above it closes focuses the control that was
+  focused in it.
+
 ## [0.12.0] - 2026-11-30
 
 ### Changed
