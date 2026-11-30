@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.1] - 2026-11-30
+
+### Fixed
+
+- A dialog keeps focus inside it: Tab and Shift+Tab cycle through its controls instead of reaching the page behind
+  the scrim, and a click on the scrim leaves focus on the focused control.
+- A dialog that closes returns focus to the element it opened from, the button pressed with a pointer included where
+  the click did not focus it (macOS Safari, Firefox). Where that element is no longer on screen, the topmost dialog
+  takes focus, and where there is none, focus stays where the browser put it.
+- A dialog covered by a dialog above it keeps its content mounted until it closes, and when shown again focuses the
+  element that was focused in it, or itself where that element is gone. A dialog from code covering another dialog from
+  code focuses the dialog itself.
+
 ## [0.12.0] - 2026-11-30
 
 ### Changed

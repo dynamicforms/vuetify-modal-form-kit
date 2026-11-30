@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
 // Drives a real browser against the built docs site. E2E_PORT moves the preview server off the default port.
 const port = Number(process.env.E2E_PORT ?? 5212);
@@ -15,4 +15,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port}`,
   },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+  ],
 });

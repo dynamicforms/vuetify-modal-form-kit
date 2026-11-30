@@ -19,6 +19,11 @@ A `<df-modal>` declared in a template, with its actions rendered by `<df-actions
 Escape in a dialog that holds a select, a date picker, a menu, a tooltip, a rich text editor and a dialog of its own,
 and in a dialog without a reject action.
 
+## [Modal - Focus](./dialog-focus)
+
+Focus returned to the element a dialog opened from, and to the element focused in a dialog covered by another one, when
+the dialog's rows change while it is covered, for dialogs from code and when the opener is removed.
+
 ## [FormBuilder](./form-builder)
 
 A layout built with `FormBuilder` and rendered by `<form-render>`.

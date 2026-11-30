@@ -37,6 +37,21 @@ describe('DialogTracker', () => {
     dialogTracker.remove(a);
   });
 
+  it('holds a dialog from its push until its removal, on top or below', () => {
+    const a = Symbol('a');
+    const b = Symbol('b');
+
+    expect(dialogTracker.has(a)).toBe(false);
+    dialogTracker.push(a);
+    dialogTracker.push(b);
+    expect(dialogTracker.has(a)).toBe(true);
+    expect(dialogTracker.has(b)).toBe(true);
+
+    dialogTracker.remove(a);
+    expect(dialogTracker.has(a)).toBe(false);
+    dialogTracker.remove(b);
+  });
+
   it('ignores removal of a symbol it does not hold', () => {
     const a = Symbol('a');
     dialogTracker.push(a);

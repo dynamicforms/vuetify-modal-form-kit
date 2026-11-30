@@ -1,12 +1,15 @@
 <template>
   <v-dialog
+    ref="dialogRef"
     :class="overlayClass"
     :model-value="isShown"
     :width="width"
     :max-width="width"
     :fullscreen="fullScreen"
-    :retain-focus="false"
+    :eager="dialogTracker.has(sym)"
     persistent
+    @mousedown="onOverlayMousedown"
+    @after-enter="onAfterEnter"
     @update:model-value="(value: boolean) => onModelValueUpdate(value)"
   >
     <v-card>
@@ -52,10 +55,11 @@
 import * as Form from '@dynamicforms/vue-forms';
 import { DfInputHint, MessagesWidget, useShownErrors } from '@dynamicforms/vuetify-inputs';
 import { getRenderOptionsForBreakpoint, useBreakpoint } from '@dynamicforms/vuetify-inputs';
-import { computed, getCurrentInstance, onMounted, onUnmounted, watch } from 'vue';
+import { computed, getCurrentInstance, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 
 import { DfModalProps, DfModalSlots } from './df-modal.types';
+import { focusedElement, focusWithin, holdPointerTracking, interactionElements, returnFocus } from './dialog-focus';
 import { defaultDialogSize, resolveDialogSize } from './dialog-size';
 import modalDefaults from './modal-defaults';
 import dialogTracker from './top-modal-tracker';
@@ -126,6 +130,70 @@ watch(
   () => props.modelValue,
   (newValue, oldValue) => {
     if (newValue !== oldValue) onModelValueUpdate(newValue, true);
+  },
+  { immediate: true },
+);
+
+const dialogRef = ref<{ contentEl?: HTMLElement }>();
+
+// a mousedown on the scrim would move focus out of the dialog, to the document body
+function onOverlayMousedown(e: MouseEvent) {
+  if ((e.target as Element).classList.contains('v-overlay__scrim')) e.preventDefault();
+}
+
+// the elements the user was on when a dialog shown by this component opened
+const openedFrom = new Map<symbol, HTMLElement[]>();
+// the elements the user was on in a dialog when a dialog above covered it; a covered dialog's content stays mounted
+const focusedWhenCovered = new Map<symbol, HTMLElement[]>();
+// the elements to focus once the dialog shown again is on screen
+let refocus: HTMLElement[] | undefined;
+
+function restoreCoveredFocus() {
+  if (refocus && focusWithin(dialogRef.value?.contentEl, refocus)) refocus = undefined;
+}
+
+// focuses the dialog itself unless focus is already inside it
+function focusContent() {
+  const content = dialogRef.value?.contentEl;
+  if (!content?.contains(focusedElement() ?? null)) focusWithin(content, []);
+}
+
+function onAfterEnter() {
+  restoreCoveredFocus();
+  refocus = undefined;
+}
+
+// a dialog that closes returns focus to where it opened from; one shown again once the dialog above it closes
+// focuses the element that was focused in it when it was covered, or its content where that element is gone
+watch(
+  () => (isShown.value ? sym.value : null),
+  (shown, hidden) => {
+    const current = interactionElements();
+    const content = dialogRef.value?.contentEl;
+    if (hidden) {
+      if (dialogTracker.has(hidden)) {
+        focusedWhenCovered.set(
+          hidden,
+          current.filter((el) => content?.contains(el)),
+        );
+      } else {
+        returnFocus(openedFrom.get(hidden) ?? [], content);
+        openedFrom.delete(hidden);
+        focusedWhenCovered.delete(hidden);
+      }
+    }
+    if (shown) {
+      if (focusedWhenCovered.has(shown)) {
+        refocus = focusedWhenCovered.get(shown);
+        focusedWhenCovered.delete(shown);
+        // content that is already on screen takes focus now, other content once the dialog has entered
+        nextTick(restoreCoveredFocus);
+      } else {
+        if (!openedFrom.has(shown)) openedFrom.set(shown, current);
+        // a dialog that takes the place of another one on screen does not enter, so the dialog does not focus it
+        if (hidden) nextTick(() => focusContent());
+      }
+    }
   },
   { immediate: true },
 );
@@ -220,16 +288,24 @@ function onKeydown(e: KeyboardEvent) {
   }
 }
 
+let releasePointerTracking: (() => void) | undefined;
+
 onMounted(() => {
+  releasePointerTracking = holdPointerTracking();
   window.addEventListener('keydown', onKeydownCapture, true);
   document.addEventListener('keydown', onKeydown);
 });
 
 onUnmounted(() => {
+  releasePointerTracking?.();
   window.removeEventListener('keydown', onKeydownCapture, true);
   document.removeEventListener('keydown', onKeydown);
   // an api-owned entry stays: its promise is still unsettled
   if (!props.dialogId) dialogTracker.remove(sym.value);
+  // <modal-view> unmounts this component when its last dialog closes
+  openedFrom.forEach((elements, key) => {
+    if (!dialogTracker.has(key)) returnFocus(elements);
+  });
 });
 
 defineSlots<DfModalSlots>();

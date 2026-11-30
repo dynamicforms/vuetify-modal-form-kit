@@ -18,6 +18,9 @@ dialog opened from a dialog closes on its own Escape, and the dialog under it is
   cancels the dialog.
 - **Nested dialog** - Open Nested Dialog opens a `modal.yesNo()` above the template dialog. Escape answers it with
   `no`, and the template dialog is shown again.
+- **Focus** - Tab and Shift+Tab cycle through the controls of the dialog and never reach the page behind it; a click
+  on the scrim leaves focus where it is. Closing the nested dialog focuses Open Nested Dialog again, and closing the
+  dialog focuses the button that opened it.
 - **No reject action** - the Done dialog has no `defaultReject` action, so it has no close button in its title bar and
   Escape leaves it open. Enter runs Done.
 
