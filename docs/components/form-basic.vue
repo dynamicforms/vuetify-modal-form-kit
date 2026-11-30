@@ -50,12 +50,12 @@ const formBuilder = new FormBuilder();
 // Personal Information Section
 formBuilder
   .simple()
-  .generic('h3', { [FormBuilderBodyProp]: 'Personal Information', class: 'mt-0' })
+  .generic('h3', { [FormBuilderBodyProp]: 'Personal Information', class: 'text-title-large ma-0' })
   .simple(2)
   .dfInput({ label: 'First name', placeholder: 'Enter your first name' })
   .dfInput({ label: 'Last name', placeholder: 'Enter your last name' })
   .simple()
-  .generic('h3', { [FormBuilderBodyProp]: 'Contact Information', class: 'mt-0' });
+  .generic('h3', { [FormBuilderBodyProp]: 'Contact Information', class: 'text-title-large ma-0' });
 
 // Contact Information Section - the two fields are teleported in from the template
 formBuilder.row({}, (row) =>
@@ -66,7 +66,7 @@ formBuilder.row({}, (row) =>
 
 formBuilder
   .simple()
-  .generic('h3', { [FormBuilderBodyProp]: 'Additional Information', class: 'mt-0' })
+  .generic('h3', { [FormBuilderBodyProp]: 'Additional Information', class: 'text-title-large ma-0' })
   .generic('VTextarea', { label: 'Comments', rows: 3, modelValue: '' });
 // The components the layout names
 const components = { VTextarea };

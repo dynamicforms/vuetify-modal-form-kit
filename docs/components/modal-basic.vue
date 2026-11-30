@@ -9,7 +9,7 @@
           <v-row class="mt-4">
             <v-col cols="12" md="6">
               <v-card variant="outlined" class="pa-4 mb-4">
-                <v-card-title class="text-subtitle-1 px-0">Message Dialog</v-card-title>
+                <v-card-title class="text-title-medium px-0">Message Dialog</v-card-title>
                 <v-card-text class="px-0">Simple dialog with information message and a close button.</v-card-text>
                 <v-card-actions class="px-0">
                   <v-btn color="primary" prepend-icon="mdi-information-outline" @click="showMessage">
@@ -21,7 +21,7 @@
 
             <v-col cols="12" md="6">
               <v-card variant="outlined" class="pa-4 mb-4">
-                <v-card-title class="text-subtitle-1 px-0">Confirmation Dialog</v-card-title>
+                <v-card-title class="text-title-medium px-0">Confirmation Dialog</v-card-title>
                 <v-card-text class="px-0">Dialog with Yes/No options for confirmation.</v-card-text>
                 <v-card-actions class="px-0">
                   <v-btn color="warning" prepend-icon="mdi-alert-outline" @click="showConfirmation">
@@ -33,7 +33,7 @@
 
             <v-col cols="12" md="6">
               <v-card variant="outlined" class="pa-4 mb-4">
-                <v-card-title class="text-subtitle-1 px-0">Form Dialog</v-card-title>
+                <v-card-title class="text-title-medium px-0">Form Dialog</v-card-title>
                 <v-card-text class="px-0">Dialog with a form including validation.</v-card-text>
                 <v-card-actions class="px-0">
                   <v-btn color="success" prepend-icon="mdi-form-select" @click="showFormDialog">Show Form</v-btn>
@@ -43,7 +43,7 @@
 
             <v-col cols="12" md="6">
               <v-card variant="outlined" class="pa-4 mb-4">
-                <v-card-title class="text-subtitle-1 px-0">Dialog Sizes</v-card-title>
+                <v-card-title class="text-title-medium px-0">Dialog Sizes</v-card-title>
                 <v-card-text class="px-0">
                   Dialogs with different sizes (small, medium, large, x-large); the inputs in the dialog change its
                   title, icon, title colour and size.

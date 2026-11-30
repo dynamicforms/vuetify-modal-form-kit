@@ -1,10 +1,10 @@
 ---
-title: 'Vuetify 3 Dialogs from Code'
-description: 'Vuetify 3 dialogs opened from code or a template, stacked one on screen with Enter/Esc shortcuts, plus responsive form layouts defined in TypeScript.'
+title: 'Vuetify 4 Dialogs from Code'
+description: 'Vuetify 4 dialogs opened from code or a template, stacked one on screen with Enter/Esc shortcuts, plus responsive form layouts defined in TypeScript.'
 layout: home
 hero:
   name: DynamicForms Vuetify Modal Form Kit
-  text: Modal dialogs and programmatic form layouts for Vue 3 + Vuetify 3
+  text: Modal dialogs and programmatic form layouts for Vue 3 + Vuetify 4
   tagline: Dialogs opened from code, one on screen at a time, with keyboard shortcuts; form layouts defined in code
   actions:
     - theme: brand
@@ -33,7 +33,7 @@ features:
 
 ## Introduction
 
-`@dynamicforms/vuetify-modal-form-kit` is a Vue 3 + Vuetify 3 library for dialogs and form layouts:
+`@dynamicforms/vuetify-modal-form-kit` is a Vue 3 + Vuetify 4 library for dialogs and form layouts:
 
 1. **Dialogs from code or from a template** — `await modal.message()` and `await modal.yesNo()` open a dialog and
    resolve with the name of the action that closed it. `<df-modal>` declares a dialog in a template.

@@ -2,6 +2,9 @@
   // The VitePress site configuration and theme, type-checked and linted against the `vitepress` types.
   "extends": "../../tsconfig.json",
   "compilerOptions": {
+    // the configuration runs as an ES module: it reads import.meta
+    "module": "esnext",
+    "moduleResolution": "node",
     "types": ["node", "vitest/globals"]
   },
   "include": ["config.ts", "theme/**/*", "../../src/**/*"]

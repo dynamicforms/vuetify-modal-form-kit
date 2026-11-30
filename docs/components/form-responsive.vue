@@ -41,7 +41,9 @@ const formBuilder = new FormBuilder();
 formBuilder
   .row({}, (row) =>
     row.col({ cols: 12 }, (col) =>
-      col.component((cmpt) => cmpt.generic('h4', { [FormBuilderBodyProp]: 'Registration', class: 'ma-0' })),
+      col.component((cmpt) =>
+        cmpt.generic('h4', { [FormBuilderBodyProp]: 'Registration', class: 'text-title-medium ma-0' }),
+      ),
     ),
   )
   // Name, email, phone and address
@@ -100,13 +102,17 @@ formBuilder.breakpoint('md', (form) =>
   form
     .row({}, (row) =>
       row.col({ cols: 12 }, (col) =>
-        col.component((cmpt) => cmpt.generic('h2', { [FormBuilderBodyProp]: 'Registration Form', class: 'ma-0 pa-0' })),
+        col.component((cmpt) =>
+          cmpt.generic('h2', { [FormBuilderBodyProp]: 'Registration Form', class: 'text-headline-small ma-0' }),
+        ),
       ),
     )
     // Personal Information - a different row layout
     .row({}, (row) =>
       row.col({ cols: 12 }, (col) =>
-        col.component((cmpt) => cmpt.generic('h4', { [FormBuilderBodyProp]: 'Personal Information', class: 'ma-0' })),
+        col.component((cmpt) =>
+          cmpt.generic('h4', { [FormBuilderBodyProp]: 'Personal Information', class: 'text-title-medium ma-0' }),
+        ),
       ),
     )
     .row({}, (row) =>
@@ -141,7 +147,9 @@ formBuilder.breakpoint('md', (form) =>
     // Contact Information
     .row({}, (row) =>
       row.col({ cols: 12 }, (col) =>
-        col.component((cmpt) => cmpt.generic('h4', { [FormBuilderBodyProp]: 'Contact Information', class: 'mt-0' })),
+        col.component((cmpt) =>
+          cmpt.generic('h4', { [FormBuilderBodyProp]: 'Contact Information', class: 'text-title-medium ma-0' }),
+        ),
       ),
     )
     .row({}, (row) =>
@@ -172,7 +180,9 @@ formBuilder.breakpoint('md', (form) =>
     // Address
     .row({}, (row) =>
       row.col({ cols: 12 }, (col) =>
-        col.component((cmpt) => cmpt.generic('h4', { [FormBuilderBodyProp]: 'Address', class: 'mt-0' })),
+        col.component((cmpt) =>
+          cmpt.generic('h4', { [FormBuilderBodyProp]: 'Address', class: 'text-title-medium ma-0' }),
+        ),
       ),
     )
     .row({}, (row) =>
@@ -203,13 +213,17 @@ formBuilder.breakpoint('sm', (form) =>
   form
     .row({}, (row) =>
       row.col({ cols: 12 }, (col) =>
-        col.component((cmpt) => cmpt.generic('h3', { [FormBuilderBodyProp]: 'Registration Form', class: 'ma-0' })),
+        col.component((cmpt) =>
+          cmpt.generic('h3', { [FormBuilderBodyProp]: 'Registration Form', class: 'text-title-large ma-0' }),
+        ),
       ),
     )
     // Personal Information
     .row({}, (row) =>
       row.col({ cols: 12 }, (col) =>
-        col.component((cmpt) => cmpt.generic('h5', { [FormBuilderBodyProp]: 'Personal Information', class: 'mt-0' })),
+        col.component((cmpt) =>
+          cmpt.generic('h5', { [FormBuilderBodyProp]: 'Personal Information', class: 'text-title-small ma-0' }),
+        ),
       ),
     )
     .row({}, (row) =>
@@ -235,7 +249,9 @@ formBuilder.breakpoint('sm', (form) =>
     // Contact Information
     .row({}, (row) =>
       row.col({ cols: 12 }, (col) =>
-        col.component((cmpt) => cmpt.generic('h5', { [FormBuilderBodyProp]: 'Contact Information', class: 'mt-0' })),
+        col.component((cmpt) =>
+          cmpt.generic('h5', { [FormBuilderBodyProp]: 'Contact Information', class: 'text-title-small ma-0' }),
+        ),
       ),
     )
     .row({}, (row) =>
@@ -260,7 +276,9 @@ formBuilder.breakpoint('sm', (form) =>
     // Address
     .row({}, (row) =>
       row.col({ cols: 12 }, (col) =>
-        col.component((cmpt) => cmpt.generic('h5', { [FormBuilderBodyProp]: 'Address', class: 'mt-0' })),
+        col.component((cmpt) =>
+          cmpt.generic('h5', { [FormBuilderBodyProp]: 'Address', class: 'text-title-small ma-0' }),
+        ),
       ),
     )
     .row({}, (row) =>
@@ -307,13 +325,17 @@ formBuilder.breakpoint('lg', (form) =>
   form
     .row({}, (row) =>
       row.col({ cols: 12 }, (col) =>
-        col.component((cmpt) => cmpt.generic('h2', { [FormBuilderBodyProp]: 'Registration Form', class: 'ma-0 pa-0' })),
+        col.component((cmpt) =>
+          cmpt.generic('h2', { [FormBuilderBodyProp]: 'Registration Form', class: 'text-headline-small ma-0' }),
+        ),
       ),
     )
     // Personal Information
     .row({}, (row) =>
       row.col({ cols: 12 }, (col) =>
-        col.component((cmpt) => cmpt.generic('h4', { [FormBuilderBodyProp]: 'Personal Information', class: 'mt-0' })),
+        col.component((cmpt) =>
+          cmpt.generic('h4', { [FormBuilderBodyProp]: 'Personal Information', class: 'text-title-medium ma-0' }),
+        ),
       ),
     )
     // 4 fields in a row
@@ -346,7 +368,9 @@ formBuilder.breakpoint('lg', (form) =>
     // Contact Information
     .row({}, (row) =>
       row.col({ cols: 12 }, (col) =>
-        col.component((cmpt) => cmpt.generic('h4', { [FormBuilderBodyProp]: 'Contact Information', class: 'mt-0' })),
+        col.component((cmpt) =>
+          cmpt.generic('h4', { [FormBuilderBodyProp]: 'Contact Information', class: 'text-title-medium ma-0' }),
+        ),
       ),
     )
     .row({}, (row) =>
@@ -375,7 +399,9 @@ formBuilder.breakpoint('lg', (form) =>
     // Address
     .row({}, (row) =>
       row.col({ cols: 12 }, (col) =>
-        col.component((cmpt) => cmpt.generic('h4', { [FormBuilderBodyProp]: 'Address', class: 'mt-0' })),
+        col.component((cmpt) =>
+          cmpt.generic('h4', { [FormBuilderBodyProp]: 'Address', class: 'text-title-medium ma-0' }),
+        ),
       ),
     )
     .row({}, (row) =>
@@ -402,7 +428,9 @@ formBuilder.breakpoint('lg', (form) =>
     // Additional Information
     .row({}, (row) =>
       row.col({ cols: 12 }, (col) =>
-        col.component((cmpt) => cmpt.generic('h4', { [FormBuilderBodyProp]: 'Additional Information', class: 'mt-0' })),
+        col.component((cmpt) =>
+          cmpt.generic('h4', { [FormBuilderBodyProp]: 'Additional Information', class: 'text-title-medium ma-0' }),
+        ),
       ),
     )
     .row({}, (row) =>
