@@ -3,12 +3,14 @@ import { nextTick } from 'vue';
 const focusableSelector =
   'button, [href], input, select, textarea, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
 
-// the focusable element the last pointer press landed on: macOS Safari and Firefox do not focus a button on click
-let pressed: HTMLElement | undefined;
+// the focusable element the last pointer press landed on: macOS Safari and Firefox do not focus a button on click.
+// A weak reference: a removed element, such as a button of a closed dialog, is not kept in memory.
+let pressed: WeakRef<HTMLElement> | undefined;
 let tracking = false;
 
 function onPointerdown(e: Event) {
-  pressed = (e.target instanceof Element && e.target.closest<HTMLElement>(focusableSelector)) || undefined;
+  const el = e.target instanceof Element && e.target.closest<HTMLElement>(focusableSelector);
+  pressed = el ? new WeakRef(el) : undefined;
 }
 
 function onKeydown() {
@@ -42,8 +44,10 @@ export function focusedElement(): HTMLElement | undefined {
 /** The elements the user is on: the focusable element of the last pointer press, then the focused element. */
 export function interactionElements(): HTMLElement[] {
   const focused = focusedElement();
-  const elements = pressed?.isConnected ? [pressed] : [];
-  if (focused && focused !== pressed) elements.push(focused);
+  const el = pressed?.deref();
+  if (!el?.isConnected) pressed = undefined;
+  const elements = el?.isConnected ? [el] : [];
+  if (focused && focused !== el) elements.push(focused);
   return elements;
 }
 

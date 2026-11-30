@@ -102,6 +102,54 @@ describe('interactionElements', () => {
   });
 });
 
+describe('pressed element reference', () => {
+  // a WeakRef whose target the test collects, as the garbage collector would once nothing else holds it
+  class CollectableRef<T extends object> {
+    static refs: CollectableRef<object>[] = [];
+
+    target?: T;
+
+    constructor(target: T) {
+      this.target = target;
+      CollectableRef.refs.push(this);
+    }
+
+    deref() {
+      return this.target;
+    }
+  }
+
+  beforeEach(() => {
+    CollectableRef.refs = [];
+    vi.stubGlobal('WeakRef', CollectableRef);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('holds the pressed element weakly, and forgets it once collected', () => {
+    trackPointer();
+    const button = add('button');
+    button.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(CollectableRef.refs.map((ref) => ref.target)).toEqual([button]);
+    expect(interactionElements()).toEqual([button]);
+
+    delete CollectableRef.refs[0].target;
+    expect(interactionElements()).toEqual([]);
+  });
+
+  it('drops the reference to a pressed element removed from the document', () => {
+    trackPointer();
+    const button = add('button');
+    button.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    button.remove();
+    expect(interactionElements()).toEqual([]);
+
+    document.body.appendChild(button);
+    expect(interactionElements()).toEqual([]);
+  });
+});
+
 describe('isOnScreen', () => {
   it('is true for a rendered element in the document outside an inert subtree', () => {
     const button = add('button');
