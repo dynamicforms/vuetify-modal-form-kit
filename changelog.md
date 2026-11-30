@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0] - 2026-11-30
+
+### Changed
+
+- **Breaking:** the peer dependencies are `vuetify` `^4.3.5` and `@dynamicforms/vuetify-inputs` `^0.17.0`; Vuetify 3
+  is not supported.
+- **Breaking:** `FormBuilder` rows: `dense` is removed; `density: 'compact'` sets the same spacing.
+- `FormBuilder` rows render `align`, `align-content` and `justify` with their breakpoint variants as Vuetify's utility
+  classes (`align-center`, `justify-md-space-between`), and columns render `order` with its variants and `alignSelf`
+  as utility classes (`order-first`, `align-self-center`), so Vuetify reports no deprecated prop.
+- The fullscreen thresholds of the dialog sizes follow Vuetify 4's display breakpoints: `small` below 600px, `medium`
+  below 840px, `large` below 1145px, `x-large` below 1545px.
+- Buttons follow Material Design 3: their labels are not uppercase.
+- The close button in a dialog's title bar draws the icon alias `$close` of the application's Vuetify icon set.
+
+### Added
+
+- `FormBuilder` rows: `density` (`'default'`, `'comfortable'`, `'compact'`) and `gap`, a size or `[x, y]`, with the
+  variants `gap-sm` to `gap-xl`.
+
 ## [0.11.3] - 2026-11-30
 
 ### Fixed

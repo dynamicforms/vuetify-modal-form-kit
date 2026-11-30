@@ -11,5 +11,5 @@
     "MD051": false
   },
   // CLAUDE.md is local and untracked
-  "ignores": ["**/node_modules/**", "**/dist/**", "coverage/**", "docs/.vitepress/cache/**", "CLAUDE.md"]
+  "ignores": ["**/node_modules/**", "**/dist/**", "coverage/**", "docs/.vitepress/cache/**", "test-results/**", "playwright-report/**", "CLAUDE.md"]
 }

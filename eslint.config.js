@@ -11,6 +11,10 @@ export default [
     languageOptions: { parserOptions: { project: './docs/.vitepress/tsconfig.json' } },
   },
   {
+    files: ['e2e/**/*.ts', 'playwright.config.ts'],
+    languageOptions: { parserOptions: { project: './e2e/tsconfig.json' } },
+  },
+  {
     ignores: [
       'dist/*',
       'coverage/*',
@@ -18,7 +22,9 @@ export default [
       'docs/.vitepress/cache/*',
       'docs/.vitepress/dist/*',
       'docs/node_modules/*',
-      'vite.config.ts'
+      'vite.config.ts',
+      'test-results/*',
+      'playwright-report/*'
     ]
   }
 ];

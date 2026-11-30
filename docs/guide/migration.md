@@ -8,6 +8,69 @@ exists.
 
 <!-- New releases go directly below this comment, above the previous one, as `## Upgrading to vX.Y.Z (from vA.B.x)`. -->
 
+## Upgrading to v0.12.0 (from v0.11.x)
+
+0.12.0 runs on Vuetify 4 only and requires `@dynamicforms/vuetify-inputs` 0.17.0. Upgrade the application to
+Vuetify 4 following Vuetify's upgrade guide and the
+[vuetify-inputs migration guide](https://docs.velis.si/dynamicforms/vuetify-inputs/guide/migration) first. There is a
+[checklist](#checklist-for-0-12-0) at the end of this section.
+
+```bash
+npm install vuetify@^4.3.5 @dynamicforms/vuetify-inputs@^0.17.0 @dynamicforms/vuetify-modal-form-kit@^0.12.0
+```
+
+### `dense` on a row is `density`
+
+A `FormBuilder` row no longer takes `dense`; a serialised layout that holds it loses it. `density` takes
+`'default'`, `'comfortable'` or `'compact'`, and `'compact'` is the spacing `dense` gave:
+
+```typescript
+// before
+form.row({ dense: true }, (row) => row.col({ cols: 6 }));
+
+// after
+form.row({ density: 'compact' }, (row) => row.col({ cols: 6 }));
+```
+
+`gap` (and `gap-sm` to `gap-xl`) sets the space between the columns directly: a size in pixels, a CSS length or
+`[x, y]` - see [Row props](/api/form-builder#row).
+
+### The grid spaces columns with a gap
+
+Vuetify 4's `v-row` spaces its columns with a CSS `gap` (24px by default) instead of padding on the columns and a
+negative margin on the row. A form's fields line up with the edges of the dialog or card that holds them, and rows
+are 24px apart. Check forms whose CSS adjusted the old padding or margins, e.g. `ma-0` on a row or `pa-*` on a column,
+and use `density` or `gap` instead.
+
+### Alignment and order are classes
+
+`align`, `align-content`, `justify`, `order` and `alignSelf` keep their keys and values in `FormBuilder`.
+`<form-render>` renders them as Vuetify's utility classes (`align-center`, `justify-md-space-between`, `order-first`,
+`align-self-center`) instead of the `v-row` / `v-col` props Vuetify 4 deprecates. Tests or CSS that looked for those
+props as attributes look for the classes. An offset renders as `v-col--offset-<value>` (Vuetify 4's name for
+`offset-<value>`).
+
+### Dialog sizes switch to fullscreen at the new breakpoints
+
+A sized dialog is fullscreen below its breakpoint, and Vuetify 4's default thresholds are lower: `md` from 840px
+(was 960px), `lg` from 1145px (was 1280px), `xl` from 1545px (was 1920px). A `large` dialog stays windowed from
+1145px, an `x-large` one from 1545px. An application that wants the old widths sets `display.thresholds` in
+`createVuetify`.
+
+### Material Design 3
+
+Vuetify 4 draws the dialogs with Material Design 3: the buttons' labels are not uppercase, the typography classes
+have MD3 names (`text-subtitle-1` is `text-title-medium`), and the title bar's elevation has an MD3 shadow. The close
+button in the title bar draws `$close` from the application's icon set instead of the class `mdi-close`.
+
+### Checklist for 0.12.0
+
+1. Upgrade to Vuetify 4 and `@dynamicforms/vuetify-inputs` 0.17.0, following their migration guides.
+2. Replace `dense: true` on `FormBuilder` rows and in stored layouts with `density: 'compact'`.
+3. Check forms and dialogs whose CSS adjusted the grid's padding or margins.
+4. Update tests that read `align`, `justify`, `order` or `align-self` from a row's or a column's attributes.
+5. Check dialogs whose size must stay windowed or fullscreen between the old and the new breakpoints.
+
 ## Upgrading to v0.11.0 (from v0.10.x)
 
 0.11.0 requires `@dynamicforms/vuetify-inputs` 0.15.0 and `@dynamicforms/vue-forms` 3.0.0-alpha.3. Upgrade them

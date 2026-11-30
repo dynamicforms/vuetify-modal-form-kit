@@ -6,3 +6,5 @@
 /docs/.vitepress/dist
 /docs/dist
 /CLAUDE.md
+/test-results
+/playwright-report

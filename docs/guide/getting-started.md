@@ -10,6 +10,8 @@ description: 'Install @dynamicforms/vuetify-modal-form-kit, register the plugin,
 npm install @dynamicforms/vuetify-modal-form-kit
 ```
 
+The library runs on Vuetify 4 (`vuetify` `^4.3.5`) with `@dynamicforms/vuetify-inputs` `^0.17.0`.
+
 The package is ESM only. `engines.node` is `>=22.12`, the first Node release that supports `require()` of an ES
 module, which a CommonJS consumer uses. A CommonJS consumer still needs a bundler: the peers import their own
 stylesheets, which Node cannot load.

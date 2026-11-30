@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils';
 import { vi } from 'vitest';
 import { defineComponent, markRaw, nextTick, ref, Ref } from 'vue';
 import { createVuetify } from 'vuetify';
+import { VCol, VRow } from 'vuetify/components';
 
 import { FormBuilder, FormJSONResponsive, useTeleportAnchor } from '../core/form-layout';
 
@@ -43,19 +44,92 @@ function expectSameHtml(form: FormBuilder) {
 describe('FormRender', () => {
   it('passes row and column props on to the grid', () => {
     const form = new FormBuilder();
-    form.row({ dense: true, justify: 'space-between' }, (row) =>
+    form.row({ density: 'compact', justify: 'space-between' }, (row) =>
       row.col({ cols: 6, offset: 2 }, (col) => col.component((cmpt) => cmpt.generic('my-input', { label: 'City' }))),
     );
 
     const wrapper = render(form);
 
-    expect(wrapper.find('.row').attributes('dense')).toBe('true');
-    expect(wrapper.find('.row').attributes('justify')).toBe('space-between');
+    expect(wrapper.find('.row').attributes('density')).toBe('compact');
+    expect(wrapper.find('.row').classes()).toContain('justify-space-between');
+    expect(wrapper.find('.row').attributes('justify')).toBeUndefined();
     expect(wrapper.find('.col').attributes('cols')).toBe('6');
     expect(wrapper.find('.col').attributes('offset')).toBe('2');
     expect(wrapper.find('input').attributes('placeholder')).toBe('City');
 
     wrapper.unmount();
+  });
+
+  describe("on Vuetify's grid", () => {
+    function renderOnGrid(form: FormBuilder) {
+      return mount(FormRender, {
+        props: { layout: form, components: { 'my-input': myInput } },
+        global: { plugins: [createVuetify({ components: { VRow, VCol } })] },
+      });
+    }
+
+    it('renders density, gap and offsets as v-row and v-col classes', () => {
+      const form = new FormBuilder();
+      form.row({ density: 'compact', gap: [16, 4], 'gap-md': 32 }, (row) =>
+        row.col({ cols: 6, offset: 2, 'offset-md': 1 }, (col) =>
+          col.component((cmpt) => cmpt.generic('my-input', { label: 'City' })),
+        ),
+      );
+
+      const wrapper = renderOnGrid(form);
+      const row = wrapper.find('.v-row');
+      const col = wrapper.find('.v-col');
+
+      expect(row.classes()).toEqual(expect.arrayContaining(['v-row--density-compact', 'v-row--gap', 'v-row--gap-md']));
+      expect(row.attributes('style')).toContain('--v-row-gap-x: 16px');
+      expect(row.attributes('style')).toContain('--v-row-gap-y: 4px');
+      expect(row.attributes('style')).toContain('--v-row-gap-x-md: 32px');
+      expect(col.classes()).toEqual(expect.arrayContaining(['v-col--cols-6', 'v-col--offset-2', 'v-col--offset-md-1']));
+
+      wrapper.unmount();
+    });
+
+    it("renders alignment and order as Vuetify's utility classes, without a deprecation warning", () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const form = new FormBuilder();
+      form.row(
+        { align: 'center', 'align-md': 'end', 'align-content': 'start', justify: 'space-between', class: 'mine' },
+        (row) =>
+          row.col({ cols: 6, order: 'last', 'order-lg': 2, alignSelf: 'stretch', class: ['own'] }, (col) =>
+            col.component((cmpt) => cmpt.generic('my-input', { label: 'City' })),
+          ),
+      );
+
+      const wrapper = renderOnGrid(form);
+
+      expect(wrapper.find('.v-row').classes()).toEqual(
+        expect.arrayContaining([
+          'align-center',
+          'align-md-end',
+          'align-content-start',
+          'justify-space-between',
+          'mine',
+        ]),
+      );
+      expect(wrapper.find('.v-col').classes()).toEqual(
+        expect.arrayContaining(['order-last', 'order-lg-2', 'align-self-stretch', 'own']),
+      );
+      expect(warn.mock.calls.flat().join('\n')).not.toMatch(/deprecated/i);
+
+      wrapper.unmount();
+      warn.mockRestore();
+    });
+
+    it('gives a row without a density the default spacing', () => {
+      const form = new FormBuilder();
+      form.row({}, (row) => row.col({ cols: 12 }));
+
+      const wrapper = renderOnGrid(form);
+
+      expect(wrapper.find('.v-row').classes()).toContain('v-row--density-default');
+
+      wrapper.unmount();
+    });
   });
 
   describe('at a breakpoint', () => {
@@ -105,7 +179,7 @@ describe('FormRender', () => {
       form.row({ justify: 'start' }, (row) =>
         row
           .breakpoint('sm', (bpRow) => {
-            bpRow.props.dense = true;
+            bpRow.props.density = 'compact';
             return bpRow;
           })
           .col({ cols: 6 }, (col) => col.component((cmpt) => cmpt.generic('my-input', { label: 'Zip' }))),
@@ -156,7 +230,7 @@ describe('FormRender', () => {
   describe('given a plain JSON layout', () => {
     it('renders it the way it renders the builder it came from', () => {
       const form = new FormBuilder();
-      form.row({ dense: true, justify: 'space-between' }, (row) =>
+      form.row({ density: 'compact', justify: 'space-between' }, (row) =>
         row.col({ cols: 6, offset: 2 }, (col) => col.component((cmpt) => cmpt.generic('my-input', { label: 'City' }))),
       );
 
@@ -165,10 +239,10 @@ describe('FormRender', () => {
 
     it('renders a layout written by hand', () => {
       const wrapper = render({
-        rows: [{ props: { dense: true }, columns: [{ props: { cols: 4 }, components: [] }] }],
+        rows: [{ props: { density: 'compact' }, columns: [{ props: { cols: 4 }, components: [] }] }],
       });
 
-      expect(wrapper.find('.row').attributes('dense')).toBe('true');
+      expect(wrapper.find('.row').attributes('density')).toBe('compact');
       expect(wrapper.find('.col').attributes('cols')).toBe('4');
 
       wrapper.unmount();

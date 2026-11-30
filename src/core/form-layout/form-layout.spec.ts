@@ -286,14 +286,14 @@ describe('Layout Integration Tests', () => {
     form.row({}, (row) =>
       row
         .breakpoint('sm', (bpRow) => {
-          bpRow.props.dense = true;
+          bpRow.props.density = 'compact';
           return bpRow;
         })
         .col({ cols: 6 }, (col) => col.component((cmpt) => cmpt.generic('VTextField', { label: 'City' }))),
     );
 
     const small = form.getOptionsForBreakpoint('sm').toJSON('sm');
-    expect(small.rows[0].props).toEqual({ dense: true });
+    expect(small.rows[0].props).toEqual({ density: 'compact' });
     expect(small.rows[0].columns.length).toBe(1);
     expect(small.rows[0].columns[0].components[0].props!.label).toBe('City');
   });
@@ -332,7 +332,7 @@ describe('Layout Integration Tests', () => {
             .col({ cols: 4 }, (col) => col.component((cmpt) => cmpt.generic('VTextField', { label: 'Zip' }))),
         )
         .breakpoint('md', (bpRow) => {
-          bpRow.props.dense = true;
+          bpRow.props.density = 'compact';
           return bpRow;
         }),
     );
@@ -341,7 +341,7 @@ describe('Layout Integration Tests', () => {
 
     // md states only a prop, so it renders sm's three columns rather than falling back to the base two
     const medium = form.getOptionsForBreakpoint('md').toJSON('md');
-    expect(medium.rows[0].props).toEqual({ dense: true });
+    expect(medium.rows[0].props).toEqual({ density: 'compact' });
     expect(medium.rows[0].columns.length).toBe(3);
   });
 
@@ -351,7 +351,7 @@ describe('Layout Integration Tests', () => {
     form.row({ justify: 'center' }, (row) =>
       row
         .breakpoint('sm', (bpRow) => {
-          bpRow.props.dense = true;
+          bpRow.props.density = 'compact';
           return bpRow;
         })
         .col({ cols: 8, offset: 1 }, (col) =>
@@ -366,7 +366,7 @@ describe('Layout Integration Tests', () => {
 
     const small = form.getOptionsForBreakpoint('sm').toJSON('sm');
     // the breakpoints restate one prop each; everything else carries over
-    expect(small.rows[0].props).toEqual({ justify: 'center', dense: true });
+    expect(small.rows[0].props).toEqual({ justify: 'center', density: 'compact' });
     expect(small.rows[0].columns[0].props).toEqual({ cols: 8, offset: 2 });
   });
 

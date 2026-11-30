@@ -1,7 +1,7 @@
 <template>
   <div class="demo-container">
     <v-card variant="outlined" class="pa-4">
-      <v-card-title class="text-subtitle-1 px-0">Template Dialog (&lt;df-modal&gt;)</v-card-title>
+      <v-card-title class="text-title-medium px-0">Template Dialog (&lt;df-modal&gt;)</v-card-title>
       <v-card-text class="px-0">
         Declared directly in the component's template instead of being opened from code. The actions are still built
         with

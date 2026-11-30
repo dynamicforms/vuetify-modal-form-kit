@@ -1,11 +1,12 @@
 import { DynamicFormsInputs } from '@dynamicforms/vuetify-inputs';
 import type { Theme } from 'vitepress';
 import DefaultTheme from 'vitepress/theme';
+// before Vuetify's components: its core layer is declared before their layer
+import 'vuetify/styles';
 import { createVuetify } from 'vuetify';
 import * as components from 'vuetify/components';
 import * as directives from 'vuetify/directives';
 
-import 'vuetify/styles';
 import '@mdi/font/css/materialdesignicons.css';
 import { DynamicFormsModalFormKit } from '../../../src';
 import '@dynamicforms/vuetify-inputs/styles.css';

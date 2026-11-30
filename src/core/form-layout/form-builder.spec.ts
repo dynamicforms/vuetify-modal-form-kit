@@ -294,7 +294,7 @@ describe('FormBuilder', () => {
 
     it('round-trips a base layout', () => {
       const fb = new FormBuilder();
-      fb.row({ dense: true }, (row) =>
+      fb.row({ density: 'compact' }, (row) =>
         row
           .col({ cols: 6, offset: 2 }, (col) => col.component((cmpt) => cmpt.generic('VTextField', { label: 'City' })))
           .col({ cols: 6 }, (col) => col.component((cmpt) => cmpt.generic('VTextField', { label: 'Zip' }))),
@@ -321,7 +321,7 @@ describe('FormBuilder', () => {
       fb.row({ justify: 'start' }, (row) =>
         row
           .breakpoint('md', (bpRow) => {
-            bpRow.props.dense = true;
+            bpRow.props.density = 'compact';
             return bpRow;
           })
           .col({ cols: 6 }, (col) => col.component((cmpt) => cmpt.generic('VTextField', { label: 'City' }))),

@@ -143,14 +143,13 @@ export class Column extends ResponsiveRenderOptions<ColBase> {
 
     const validAlignSelf = ['start', 'end', 'center', 'auto', 'baseline', 'stretch'];
     const isValidCols = (v: unknown): boolean => isNumber(v) || v === 'auto' || isBoolean(v);
-    // v-col renders `offset-<value>` / `order-<value>`, and Vuetify's stylesheet declares those classes for 0
-    // through 11 and for 0 through 12 and the two named positions
+    // an offset renders as `v-col--offset-<value>`, an order as `order-<value>`; Vuetify's stylesheet declares
+    // those classes for 0 through 11 and for 0 through 12 and the two named positions
     const inRange = (v: unknown, max: number): boolean => isInteger(v) && (v as number) >= 0 && (v as number) <= max;
     const isValidOffset = (v: unknown): boolean => inRange(v, 11);
     const isValidOrder = (v: unknown): boolean => inRange(v, 12) || v === 'first' || v === 'last';
 
-    // `offset-<bp>` and `order-<bp>` camelize onto v-col's offsetMd / orderMd props; `cols` has no such variant,
-    // as v-col names per-breakpoint widths sm/md/lg/xl/xxl instead
+    // `cols` has no `cols-<bp>` variant: v-col names per-breakpoint widths sm/md/lg/xl/xxl instead
     const validKeys = new Set<string>([
       ...withBreakpointVariants('offset', 'order'),
       'cols',

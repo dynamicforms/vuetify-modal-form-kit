@@ -1,6 +1,6 @@
 # @dynamicforms/vuetify-modal-form-kit
 
-A Vue 3 + Vuetify 3 library for dialogs and form layouts:
+A Vue 3 + Vuetify 4 library for dialogs and form layouts:
 
 1. **Dialogs from code or from a template** — `await modal.message()`, `await modal.yesNo()` and
    `await modal.custom()` open a dialog and resolve with the name of the action that closed it. `<DfModal>` declares
