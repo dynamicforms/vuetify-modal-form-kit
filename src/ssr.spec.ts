@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { renderToString } from '@vue/server-renderer';
 import { describe, expect, it, vi } from 'vitest';
 import { createSSRApp, h, type Component } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import { createVuetify } from 'vuetify';
 import * as components from 'vuetify/components';
 import * as directives from 'vuetify/directives';
