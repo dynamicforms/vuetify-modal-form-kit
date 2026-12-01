@@ -21,6 +21,12 @@ class DialogTracker {
     return this.stack.includes(sym);
   }
 
+  /** The dialogs on the stack above `sym`, bottom first; none where `sym` is not on the stack. */
+  above(sym: symbol): symbol[] {
+    const index = this.stack.indexOf(sym);
+    return index === -1 ? [] : this.stack.slice(index + 1);
+  }
+
   isTop(sym: symbol): ComputedRef<boolean> {
     return computed(() => this.currentRef.value === sym);
   }

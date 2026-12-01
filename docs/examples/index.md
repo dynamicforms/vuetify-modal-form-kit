@@ -24,6 +24,10 @@ and in a dialog without a reject action.
 Focus returned to the element a dialog opened from, and to the element focused in a dialog covered by another one, when
 the dialog's rows change while it is covered, for dialogs from code and when the opener is removed.
 
+## [Modal - Saving to a server](./dialog-server)
+
+A form dialog whose Save action waits for a server that answers at once, later or with an error.
+
 ## [FormBuilder](./form-builder)
 
 A layout built with `FormBuilder` and rendered by `<form-render>`.

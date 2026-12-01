@@ -359,7 +359,7 @@ describe('modal service', () => {
     expect(await settled(promise)).toBe('submit');
   });
 
-  it('does not settle a dialog that stopped being the one on screen while its executor ran', async () => {
+  it('settles the dialog its action ran in, though another opened over it before the executor returned', async () => {
     const submit = new Action({ value: { label: 'Send' } });
     let release: (value: string) => void = () => {};
     submit.registerAction(
@@ -380,16 +380,26 @@ describe('modal service', () => {
     release('stored');
     expect(await running).toBe('stored');
 
-    await nextTick();
-    await nextTick();
+    expect(await settled(first)).toBe('submit');
+    expect(first.payload).toBe('stored');
     expect(currentModal.value!.dialogId).toBe(second.dialogId);
 
     second.close('close');
     await settled(second);
-    expect(currentModal.value!.dialogId).toBe(first.dialogId);
+    expect(currentModal.value).toBeNull();
+  });
 
-    first.close('cancelled');
-    expect(await settled(first)).toBe('cancelled');
+  it('does not settle a dialog under the one on screen when an action they share runs', async () => {
+    const submit = new Action({ value: { label: 'Send' } });
+    const under = modal.message('Under', 'first', { actions: { submit } });
+    const over = modal.message('Over', 'second', { actions: { submit } });
+
+    await submit.execute(null);
+
+    expect(await settled(over)).toBe('submit');
+    expect(currentModal.value!.dialogId).toBe(under.dialogId);
+    under.close('close');
+    await settled(under);
   });
 
   it('registers one resolver on an action the form and the caller both name', async () => {

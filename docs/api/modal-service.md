@@ -237,14 +237,15 @@ const answer = await submit.execute();
 ```
 
 The dialog registers an `ExecuteAction` on each of its actions that settles the dialog. It settles the dialog only
-for the element it is registered on, not for another binding of the same action, and only while the dialog is on top
-of the stack. It is unregistered when the dialog settles and when a write to `props.actions` or `props.form` removes
-the action from the dialog, so an `Action` reused across dialogs - a module-level one, or a form reused for every
-call - does not accumulate handlers.
+for the element it is registered on, not for another binding of the same action, and not while a dialog above it on the
+stack holds the same action: one action shared by two stacked dialogs settles the one on top. It is unregistered when
+the dialog settles and when a write to `props.actions` or `props.form` removes the action from the dialog, so an
+`Action` reused across dialogs - a module-level one, or a form reused for every call - does not accumulate handlers.
 
-The handler decides whether to settle the dialog after the action's `ExecuteAction` chain has run. If the dialog was
-closed with `.close(value)`, or another dialog was opened over it while an `async` executor was still running, the
-executor's result does not settle it.
+The handler settles the dialog once the action's `ExecuteAction` chain has returned, whenever that is. A dialog opened
+over it while an `async` executor runs does not keep it open: the dialog leaves the stack under the one on top, which
+stays on screen. If the dialog was closed with `.close(value)` before the executor returned, the executor's result does
+not settle it again, and `.payload` stays `undefined`.
 
 ### Default actions
 

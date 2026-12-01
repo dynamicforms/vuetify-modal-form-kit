@@ -61,4 +61,17 @@ describe('DialogTracker', () => {
 
     dialogTracker.remove(a);
   });
+
+  it('lists the dialogs above one, bottom first, and none above one it does not hold', () => {
+    const a = Symbol('a');
+    const b = Symbol('b');
+    const c = Symbol('c');
+    [a, b, c].forEach((sym) => dialogTracker.push(sym));
+
+    expect(dialogTracker.above(a)).toEqual([b, c]);
+    expect(dialogTracker.above(c)).toEqual([]);
+    expect(dialogTracker.above(Symbol('never pushed'))).toEqual([]);
+
+    [a, b, c].forEach((sym) => dialogTracker.remove(sym));
+  });
 });
