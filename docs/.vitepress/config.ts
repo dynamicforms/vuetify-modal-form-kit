@@ -102,6 +102,7 @@ export default defineConfig({
             { text: 'modal - template dialog', link: '/examples/dialog-template' },
             { text: 'modal - Escape and overlays', link: '/examples/dialog-keyboard' },
             { text: 'modal - focus', link: '/examples/dialog-focus' },
+            { text: 'modal - saving to a server', link: '/examples/dialog-server' },
           ],
         },
       ],
