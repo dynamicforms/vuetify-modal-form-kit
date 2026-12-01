@@ -106,18 +106,25 @@ describe('dialog actions answered by the application', () => {
   let errorHandler: Mock<(...args: unknown[]) => void>;
   let view: View;
 
-  // <df-actions> leaves the rejection of a clicked action to the application, which ignores it here
-  const ignore = () => {};
+  // <df-actions> leaves the rejection of a clicked action to the application. The handler's own failure is the only
+  // unhandled rejection a scenario may leave.
+  const unhandled: unknown[] = [];
+  const collect = (reason: unknown) => {
+    unhandled.push(reason);
+  };
   const node = globalThis as unknown as {
-    process: { on(event: string, listener: () => void): void; off(event: string, listener: () => void): void };
+    process: {
+      on(event: string, listener: (reason: unknown) => void): void;
+      off(event: string, listener: (reason: unknown) => void): void;
+    };
   };
 
   beforeAll(() => {
-    node.process.on('unhandledRejection', ignore);
+    node.process.on('unhandledRejection', collect);
   });
 
   afterAll(() => {
-    node.process.off('unhandledRejection', ignore);
+    node.process.off('unhandledRejection', collect);
   });
 
   beforeEach(() => {
@@ -131,6 +138,11 @@ describe('dialog actions answered by the application', () => {
     await afterResponse();
     while (currentModal.value) currentModal.value.resolve('cleanup');
     await flushPromises();
+    const unexpected = unhandled.filter(
+      (reason) => !(reason instanceof Error && reason.message === 'the server said no'),
+    );
+    unhandled.length = 0;
+    expect(unexpected).toEqual([]);
   });
 
   // closes whatever a scenario left open, so the next one starts with an empty stack
