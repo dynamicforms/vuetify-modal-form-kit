@@ -207,6 +207,8 @@ export interface ModalData {
 export const dialogKey: InjectionKey<{ readonly value: CloseablePromise<string> | undefined }> = Symbol('dialog');
 
 const modalDefinitions = {} as Record<symbol, ModalData>;
+// the actions that settle each open dialog
+const settlingActions = {} as Record<symbol, ReadonlyMap<Form.Action, unknown>>;
 // The mounted <modal-view> instances, in the order they mounted. One dialog stack is drawn by one view, so the
 // first of these draws and the rest render nothing; a view that leaves hands the drawing to the next one still up.
 export const mountedViews = ref<symbol[]>([]);
@@ -322,13 +324,15 @@ class ModalAPI {
     const registered = new Map<Form.Action, Form.ExecuteAction>();
     const attachResolver = (target: Form.Action, name: string) => {
       const handler = new Form.ExecuteAction(async (field, supr, ...params) => {
+        // the guard settles this dialog only for the binding it holds, and not where a dialog above it holds the same
+        // action: that dialog is the one the run was started in. A dialog opened above it while the executor runs
+        // with other actions does not keep it open.
+        const settles =
+          field === target && !dialogTracker.above(id).some((above) => settlingActions[above]?.has(target));
         const answer = await supr(field, ...params);
-        // the guard settles this dialog only for the binding it holds and only while it is the dialog on screen.
         // A refused run reaches nothing here: an abort travels the chain as a throw, and only the trigger turns it
         // into the answer execute() resolves with, so the dialog stays open.
-        if (field === target && dialogTracker.currentRef.value === id) {
-          resolvePromise(field.fieldName || name, answer);
-        }
+        if (settles) resolvePromise(field.fieldName || name, answer);
         // the answer the chain reached, not this handler's own: an action handed to a dialog goes on reporting
         // what its own executor returned
         return answer;
@@ -373,6 +377,7 @@ class ModalAPI {
         isSettled = true;
         dialogTracker.remove(id);
         delete modalDefinitions[id];
+        delete settlingActions[id];
         detachResolvers(new Set());
         // read off the promise once it has settled: the dialog resolves with the key, which stays a string.
         // `null` is what a chain with no executor answers, and is no payload.
@@ -387,6 +392,7 @@ class ModalAPI {
     promise.props = props;
 
     dialogTracker.push(id);
+    settlingActions[id] = registered;
     modalDefinitions[id] = {
       dialogId: id,
       props,
