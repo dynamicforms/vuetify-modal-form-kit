@@ -402,6 +402,45 @@ describe('modal service', () => {
     await settled(under);
   });
 
+  it('settles the dialog on top where the one under it took the shared action after the top one opened', async () => {
+    const submit = new Action({ value: { label: 'Send' } });
+    const under = modal.message('Under', 'first');
+    const over = modal.message('Over', 'second', { actions: { submit } });
+    under.props.actions = { submit };
+
+    await submit.execute(null);
+
+    expect(await settled(over)).toBe('submit');
+    expect(currentModal.value!.dialogId).toBe(under.dialogId);
+    under.close('close');
+    await settled(under);
+  });
+
+  it('settles the dialog on the run that succeeds, where another run of its action fails meanwhile', async () => {
+    const submit = new Action({ value: { label: 'Send' } });
+    const releases: ((ok: boolean) => void)[] = [];
+    const dialog = modal.message('Send', 'twice', { actions: { submit } });
+    submit.registerAction(
+      new Form.ExecuteAction(async (field, supr, ...params) => {
+        const ok = await new Promise<boolean>((resolve) => {
+          releases.push(resolve);
+        });
+        if (!ok) throw new Error('refused');
+        await supr(field, ...params);
+        return 'sent';
+      }),
+    );
+
+    const first = submit.execute(null);
+    const second = submit.execute(null);
+    releases[1](true);
+    expect(await second).toBe('sent');
+    releases[0](false);
+    await expect(first).rejects.toThrow('refused');
+
+    expect(await settled(dialog)).toBe('submit');
+  });
+
   it('registers one resolver on an action the form and the caller both name', async () => {
     const submit = new Action({ value: { label: 'Send' } });
     const form = new Form.Group({ submit });

@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A dialog settles on the answer of the action the user ran in it also where another dialog opened above it before
   an `async` executor returned, e.g. a notice shown while a save request runs. The dialog above stays on screen. Before,
   the dialog stayed open with its action done, so the outcome depended on how fast the executor answered.
+- An action shared by stacked dialogs settles the dialog that was on top when its run started also where the
+  application's `ExecuteAction` was registered after the dialogs opened. Before, a dialog with the same action opened
+  above it while the executor ran kept it open, and closing the dialog on top while the executor ran settled the dialog
+  under it.
 
 ## [0.12.1] - 2026-11-30
 

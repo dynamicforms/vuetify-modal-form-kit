@@ -237,15 +237,20 @@ const answer = await submit.execute();
 ```
 
 The dialog registers an `ExecuteAction` on each of its actions that settles the dialog. It settles the dialog only
-for the element it is registered on, not for another binding of the same action, and not while a dialog above it on the
-stack holds the same action: one action shared by two stacked dialogs settles the one on top. It is unregistered when
-the dialog settles and when a write to `props.actions` or `props.form` removes the action from the dialog, so an
-`Action` reused across dialogs - a module-level one, or a form reused for every call - does not accumulate handlers.
+for the element it is registered on, not for another binding of the same action. It is unregistered when the dialog
+settles and when a write to `props.actions` or `props.form` removes the action from the dialog, so an `Action` reused
+across dialogs - a module-level one, or a form reused for every call - does not accumulate handlers.
 
-The handler settles the dialog once the action's `ExecuteAction` chain has returned, whenever that is. A dialog opened
-over it while an `async` executor runs does not keep it open: the dialog leaves the stack under the one on top, which
-stays on screen. If the dialog was closed with `.close(value)` before the executor returned, the executor's result does
-not settle it again, and `.payload` stays `undefined`.
+The handler settles the dialog once the action's `ExecuteAction` chain has returned, whenever that is. One action
+shared by stacked dialogs settles the one on top when the run started. A dialog opened over it while an `async`
+executor runs does not keep it open, also where that dialog holds the same action: the dialog leaves the stack under
+the one on top, which stays on screen. If the dialog was closed with `.close(value)` before the executor returned, the
+executor's result does not settle it again, and `.payload` stays `undefined`; a dialog under it that shares the action
+stays open.
+
+An `ExecuteAction` registered after the dialog opens runs before the dialog's handler and reaches it through `supr`.
+One that does not call `supr` ends the run there and the dialog stays open; `.payload` holds what the chain returned
+to `supr`, not what that executor returns. A `SubmitAction` calls `supr` once its handler has succeeded.
 
 ### Default actions
 
