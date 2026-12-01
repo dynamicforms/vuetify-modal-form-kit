@@ -211,11 +211,15 @@ const modalDefinitions = {} as Record<symbol, ModalData>;
 // when it started: the dialogs that held the action then, whether it reaches them before or after the application's
 // executors. The one opened last settles.
 interface ActionRun {
+  // a step of `steps` taken when the first dialog was reached: a handler registered later is not in the run
+  reachedAt: number;
   reached: { order: number; settle: (answer: unknown) => void }[];
 }
 const runs = new WeakMap<Form.Action, ActionRun[]>();
 // numbers the dialogs in the order they open, which is their order on the stack
 let openedDialogs = 0;
+// orders the resolver registrations and the runs' first reached dialogs
+let steps = 0;
 // The mounted <modal-view> instances, in the order they mounted. One dialog stack is drawn by one view, so the
 // first of these draws and the rest render nothing; a view that leaves hands the drawing to the next one still up.
 export const mountedViews = ref<symbol[]>([]);
@@ -331,13 +335,17 @@ class ModalAPI {
     // `ActionRun`); removed on settle or when the action stops settling
     const registered = new Map<Form.Action, Form.ExecuteAction>();
     const attachResolver = (target: Form.Action, name: string) => {
+      const registeredAt = ++steps;
       const handler = new Form.ExecuteAction(async (field, supr, ...params) => {
         // settles this dialog only for the binding it holds
         if (field !== target) return supr(field, ...params);
         const settle = (answer: unknown) => resolvePromise(field.fieldName || name, answer);
         const active = runs.get(target) ?? [];
-        // a run reaches each dialog once: one that has reached this dialog already is another run of the action
-        const joined = active.find((run) => !run.reached.some((dialog) => dialog.order === order));
+        // a run reaches each dialog once and only the handlers registered before it started: a run that has reached
+        // this dialog already, or started before this handler was registered, is another run of the action
+        const joined = active.find(
+          (run) => run.reachedAt > registeredAt && !run.reached.some((dialog) => dialog.order === order),
+        );
         if (joined) {
           // the first dialog the run reached settles the one it picks once the chain has returned
           joined.reached.push({ order, settle });
@@ -345,7 +353,7 @@ class ModalAPI {
         }
         // The run started in the dialog opened last among the ones it reaches: of stacked dialogs sharing the action,
         // the one on top. A dialog opened, or closed, while the executor runs does not change which one that is.
-        const run: ActionRun = { reached: [{ order, settle }] };
+        const run: ActionRun = { reachedAt: ++steps, reached: [{ order, settle }] };
         runs.set(target, [...active, run]);
         try {
           const answer = await supr(field, ...params);

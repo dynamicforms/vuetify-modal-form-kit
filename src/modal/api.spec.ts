@@ -441,6 +441,61 @@ describe('modal service', () => {
     expect(await settled(dialog)).toBe('submit');
   });
 
+  it('settles the dialog a run started in, where a run in a same-action dialog opened above is refused', async () => {
+    const save = new Action({ value: { label: 'Save' } });
+    let release!: () => void;
+    save.registerAction(
+      new Form.SubmitAction(
+        () => save,
+        () =>
+          new Promise<string>((resolve) => {
+            release = () => resolve('stored');
+          }),
+      ),
+    );
+    const under = modal.message('Under', 'first', { actions: { save } });
+    const first = save.execute(null);
+    await nextTick();
+    const over = modal.message('Over', 'second', { actions: { save } });
+
+    expect(await save.execute(null)).toBeInstanceOf(Form.SubmitRefusedException);
+    release();
+    await first;
+
+    expect(await settled(under)).toBe('save');
+    expect(currentModal.value!.dialogId).toBe(over.dialogId);
+    over.close('close');
+    await settled(over);
+  });
+
+  it('settles the dialog opened above on its own run, where the run started under it fails', async () => {
+    const save = new Action({ value: { label: 'Save' } });
+    const releases: ((ok: boolean) => void)[] = [];
+    save.registerAction(
+      new Form.ExecuteAction(async () => {
+        const ok = await new Promise<boolean>((resolve) => {
+          releases.push(resolve);
+        });
+        if (!ok) throw new Error('refused');
+        return 'stored';
+      }),
+    );
+    const under = modal.message('Under', 'first', { actions: { save } });
+    const first = save.execute(null);
+    await nextTick();
+    const over = modal.message('Over', 'second', { actions: { save } });
+    const second = save.execute(null);
+    releases[1](true);
+    expect(await second).toBe('stored');
+    releases[0](false);
+    await expect(first).rejects.toThrow('refused');
+
+    expect(await settled(over)).toBe('save');
+    expect(currentModal.value!.dialogId).toBe(under.dialogId);
+    under.close('close');
+    await settled(under);
+  });
+
   it('registers one resolver on an action the form and the caller both name', async () => {
     const submit = new Action({ value: { label: 'Send' } });
     const form = new Form.Group({ submit });
