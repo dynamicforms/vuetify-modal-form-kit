@@ -111,6 +111,14 @@ test.describe('a form dialog saving to a server', () => {
     });
   }
 
+  test('Cancel settles the dialog with cancel', async ({ page }) => {
+    await page.getByRole('button', { name: 'Edit Record' }).click();
+    await dialogTitled(page, 'Edit record').getByRole('button', { name: 'Cancel' }).click();
+
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(lastResult(page)).toHaveText('cancel');
+  });
+
   test('a confirmation answered no leaves the form dialog open and editable', async ({ page }) => {
     await choose(page, 'after 1 s', { confirm: true });
     await page.getByRole('button', { name: 'Edit Record' }).click();
