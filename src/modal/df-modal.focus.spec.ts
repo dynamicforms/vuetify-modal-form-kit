@@ -33,6 +33,8 @@ const stubs = {
   VCardText: { template: '<div><slot /></div>' },
   VCardActions: { template: '<div><slot /></div>' },
   VSheet: { template: '<div><slot /></div>' },
+  VIcon: { template: '<i />' },
+  VBtn: { template: '<button><slot /></button>' },
   MessagesWidget: { template: '<span />' },
 };
 
