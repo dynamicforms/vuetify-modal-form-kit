@@ -204,7 +204,7 @@ describe('dialog actions answered by the application', () => {
         // the failure reaches the application's error handler, once
         expect(errorHandler).toHaveBeenCalledTimes(1);
         expect(button(view, 'Yes').attributes('data-loading')).toBe('false');
-        // and the user can try again
+        // and the dialog still answers its keys: Escape settles it with no
         press('Escape');
         await afterResponse();
         expect(state.result).toBe('no');
