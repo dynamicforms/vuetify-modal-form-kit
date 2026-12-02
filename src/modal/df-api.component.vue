@@ -30,7 +30,7 @@
       <form-render v-if="formLayout" :key="dialogKey(currentModal)" :layout="formLayout" :components="components" />
     </template>
     <template #actions>
-      <df-actions :actions="actionsArray" class="d-flex justify-end" style="gap: 0.5em" />
+      <df-actions :actions="rowActions" class="d-flex justify-end" style="gap: 0.5em" />
     </template>
   </df-modal>
 </template>
@@ -46,6 +46,7 @@ import { FormRender } from '../layout';
 
 import { currentModal, dialogKey as injectionKey, installed, type ModalData, mountedViews } from './api';
 import DfModal from './df-modal.component.vue';
+import { isTitleBarAction } from './df-modal.types';
 import { holdPointerTracking } from './dialog-focus';
 
 const isOpen = ref(false);
@@ -63,6 +64,8 @@ watch(
 const message = computed(() => currentModal.value?.props.message);
 const messageClass = computed(() => (message.value ? message.value.extraClasses : undefined));
 const actionsArray = computed(() => Object.values(currentModal.value?.props.drawn.actions ?? {}));
+// <df-modal> draws the title bar actions
+const rowActions = computed(() => actionsArray.value.filter((action) => !isTitleBarAction(action)));
 
 provide(
   injectionKey,

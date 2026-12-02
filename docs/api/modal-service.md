@@ -248,6 +248,30 @@ stays on screen. If the dialog was closed with `.close(value)` before the execut
 not settle it again, and `.payload` stays `undefined`. An `ExecuteAction` registered after the dialog opens has to
 call `supr` for the dialog to settle.
 
+### Title bar actions
+
+An action whose value states `titleBar: true` is drawn as an icon button in the dialog's title bar, before the close
+button, and not in the actions row. Its `icon` is drawn and its `label` is the button's `aria-label` and `title`. It
+settles the dialog with its name like any other action, and is out of reach while another action of the dialog runs.
+The close button and Escape still run the `defaultReject` action:
+
+```typescript
+import { defaultDialogActions, modal } from '@dynamicforms/vuetify-modal-form-kit';
+import { Action } from '@dynamicforms/vuetify-inputs';
+
+const minimise = new Action({
+  value: { name: 'minimise', label: 'Minimise', icon: 'mdi-window-minimize', titleBar: true },
+});
+
+const answer = await modal.message('Export', 'The export runs on the server and takes a while.', {
+  actions: { minimise, close: defaultDialogActions.close() },
+});
+// 'minimise' from the title bar button, 'close' from the close button, Escape, Enter or the Close button
+```
+
+[`<df-modal>`](./df-modal#title-bar-actions) lists the rules, and the [Title bar actions](/examples/dialog-title-bar)
+example runs them.
+
 ### Default actions
 
 `modal.message()` states a `close` action and `modal.yesNo()` a `yes` and a `no` action, each made by a factory

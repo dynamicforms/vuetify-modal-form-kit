@@ -1,6 +1,6 @@
 export { default as ModalView } from './df-api.component.vue';
 export { default as DfModal } from './df-modal.component.vue';
-export type { DfModalProps, DfModalSlots } from './df-modal.types';
+export { type DfModalProps, type DfModalSlots, isTitleBarAction } from './df-modal.types';
 export {
   default as modal,
   type CloseablePromise,

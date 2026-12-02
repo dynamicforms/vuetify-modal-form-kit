@@ -17,24 +17,37 @@
         <v-sheet
           :color="resolvedColor"
           class="d-flex align-center px-4 py-4"
-          :class="{ 'position-relative': showsCloseButton }"
+          :class="{ 'position-relative': titleBarButtons.length || showsCloseButton }"
           :elevation="resolvedColor ? 4 : 0"
         >
           <v-icon v-if="icon" class="me-2" :icon="icon" />
           <slot name="title">
             <messages-widget :message="title ? [title] : []" />
           </slot>
-          <v-btn
-            v-if="showsCloseButton"
-            icon
-            variant="text"
-            class="position-absolute"
+          <div
+            v-if="titleBarButtons.length || showsCloseButton"
+            class="df-modal-title-actions position-absolute d-flex align-center"
             style="right: 0.25em"
-            :disabled="busy"
-            @click="(e: MouseEvent) => onClose(e)"
           >
-            <v-icon icon="$close" />
-          </v-btn>
+            <v-btn
+              v-for="({ action, options }, index) in titleBarButtons"
+              :key="index"
+              icon
+              variant="text"
+              :style="action.visibility === 'invisible' ? 'visibility: hidden' : undefined"
+              :aria-label="options.accessibleLabel"
+              :title="options.accessibleLabel"
+              :disabled="!isReachable(action)"
+              :loading="action.busy"
+              v-bind="options.passthroughAttrs"
+              @click="(e: MouseEvent) => run(action, e)"
+            >
+              <v-icon v-if="options.icon" :icon="options.icon" />
+            </v-btn>
+            <v-btn v-if="showsCloseButton" icon variant="text" :disabled="busy" @click="(e: MouseEvent) => onClose(e)">
+              <v-icon icon="$close" />
+            </v-btn>
+          </div>
         </v-sheet>
       </v-card-title>
       <v-card-text>
@@ -69,7 +82,7 @@ import {
 } from 'vue';
 import { useDisplay } from 'vuetify';
 
-import { DfModalProps, DfModalSlots } from './df-modal.types';
+import { DfModalProps, DfModalSlots, isTitleBarAction } from './df-modal.types';
 import { focusedElement, focusWithin, holdPointerTracking, interactionElements, returnFocus } from './dialog-focus';
 import { defaultDialogSize, resolveDialogSize } from './dialog-size';
 import modalDefaults from './modal-defaults';
@@ -261,6 +274,14 @@ function lockActions(actions: Form.Action[]) {
 onBeforeMount(() => watch(() => props.actions, lockActions, { immediate: true, flush: 'sync' }));
 
 const busy = computed(() => props.actions.some((action) => action.busy));
+
+// the actions the title bar draws before the close button, as icon buttons named by their label; a suppressed one is
+// not drawn
+const titleBarButtons = computed(() =>
+  props.actions
+    .filter((action) => isTitleBarAction(action) && action.visibility !== 'suppress')
+    .map((action) => ({ action, options: renderOptions(action) })),
+);
 
 // the action Escape and the header's close button run
 const rejectAction = computed(() =>
