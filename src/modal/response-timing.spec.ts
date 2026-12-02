@@ -151,6 +151,34 @@ describe('dialog actions answered by the application', () => {
     await flushPromises();
   }
 
+  it('while an action runs, its dialog keeps its own close button after a dialog it opened has closed', async () => {
+    let release: () => void = () => {};
+    const save = new Action({ value: { label: 'Save' } });
+    save.registerAction(
+      new Form.ExecuteAction(async () => {
+        await modal.yesNo('Overwrite', 'Overwrite the record?');
+        await new Promise<void>((resolve) => (release = resolve));
+      }),
+    );
+    const dialog = modal.message('Save', 'Store the record?', { actions: { save } });
+    const state = track(dialog);
+    await flushPromises();
+    const closeButtons = () => view.findAll('button.action').filter((b) => b.text() === '');
+    expect(closeButtons()).toHaveLength(0);
+
+    await button(view, 'Save').trigger('click');
+    await afterResponse();
+    expect(closeButtons()).toHaveLength(1);
+    await button(view, 'Yes').trigger('click');
+    await afterResponse();
+    expect(save.busy).toBe(true);
+    expect(closeButtons()).toHaveLength(0);
+
+    release();
+    await afterResponse();
+    expect(state.result).toBe('save');
+  });
+
   describe.each(timings)('answered %s', (timing) => {
     const fails = failing.includes(timing);
 
@@ -266,6 +294,42 @@ describe('dialog actions answered by the application', () => {
         expect(state.result).toBe('save');
         expect((dialog.payload as Form.SubmitResult).received).toEqual({ id: 1, name: 'Ann' });
         expect(shownDialogs(view)).toBe(0);
+      }
+    });
+
+    it('while an action runs, the other actions, Escape, Enter and the close button wait for its answer', async () => {
+      const save = new Action({ value: { label: 'Save' } });
+      const cancel = new Action({ value: { label: 'Cancel', defaultReject: true } });
+      const other = new Action({ value: { label: 'Other', defaultConfirm: true } });
+      save.registerAction(new Form.ExecuteAction(() => respond(timing, 'stored')));
+      const dialog = modal.message('Save', 'Store?', { actions: { save, cancel, other } });
+      const state = track(dialog);
+      await flushPromises();
+      const closeButton = () => view.findAll('button.action').find((b) => b.text() === '')!;
+
+      await button(view, 'Save').trigger('click');
+      if (save.busy) {
+        expect(button(view, 'Cancel').attributes('disabled')).toBeDefined();
+        expect(button(view, 'Other').attributes('disabled')).toBeDefined();
+        expect(closeButton().attributes('disabled')).toBeDefined();
+        press('Escape');
+        press('Enter');
+        // a settled dialog leaves the stack at once
+        expect(modal.openCount).toBe(1);
+      }
+      await afterResponse();
+
+      if (fails) {
+        expect(state.result).toBeUndefined();
+        expect(button(view, 'Cancel').attributes('disabled')).toBeUndefined();
+        expect(button(view, 'Other').attributes('disabled')).toBeUndefined();
+        expect(closeButton().attributes('disabled')).toBeUndefined();
+        press('Escape');
+        await afterResponse();
+        expect(state.result).toBe('cancel');
+      } else {
+        expect(state.result).toBe('save');
+        expect(dialog.payload).toBe('stored');
       }
     });
 
