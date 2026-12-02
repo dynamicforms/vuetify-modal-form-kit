@@ -75,15 +75,17 @@ jobs:
         uses: velis74/incremental-coverage-check@v3
         with:
           coverage-files: coverage/coverage-final.json
-          # None of these carries a line a test could execute. docs/ holds the VitePress site and its demo
-          # components and scripts/ the helpers CI itself runs, neither of them library code; a barrel re-exports
-          # and is already outside vitest's coverage; and a module that declares types alone compiles to nothing.
+          # Not library code: docs/ holds the VitePress site and its demo components, scripts/ the helpers CI itself
+          # runs, src/test-setup.ts and src/test-utils/ the test harness. A barrel re-exports and is already outside
+          # vitest's coverage, and a module that declares types alone compiles to nothing.
           extra-ignore-patterns: |
             docs/**
             scripts/**
             **/index.ts
             src/layout/types.ts
             src/modal/df-modal.types.ts
+            src/test-setup.ts
+            src/test-utils/**
           log-level: INFO
           base-ref: ${{ github.base_ref }}
           head-ref: HEAD
