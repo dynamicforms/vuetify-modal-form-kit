@@ -113,6 +113,21 @@ describe('modal service', () => {
     }
   });
 
+  it('states its default actions where the caller passed only title bar actions', async () => {
+    // Escape and the close button run the defaultReject action, never a title bar one
+    const minimise = new Action({ value: { name: 'minimise', label: 'Minimise', icon: 'mdi-x', titleBar: true } });
+
+    const message = modal.message('Export', 'Exporting', { actions: { minimise } });
+    expect(Object.keys(currentModal.value!.props.drawn.actions)).toEqual(['close', 'minimise']);
+    currentModal.value!.props.drawn.actions.close.execute(null);
+    expect(await settled(message)).toBe('close');
+
+    const yesNo = modal.yesNo('Export', 'Export now?', { form: new Form.Group({ minimise }) });
+    expect(Object.keys(currentModal.value!.props.drawn.actions)).toEqual(['yes', 'no', 'minimise']);
+    await minimise.execute(null);
+    expect(await settled(yesNo)).toBe('minimise');
+  });
+
   it('carries what the settling action returned, beside the key it resolved with', async () => {
     const submit = new Action({ value: { label: 'Send' } });
     submit.registerAction(new Form.ExecuteAction(async () => ({ id: 42, stored: true })));
