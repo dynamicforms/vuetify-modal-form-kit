@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The close button in the title bar is named: its `aria-label` and `title` are the library's translation of `Close`.
+- A long dialog title is clipped before the title bar buttons instead of running under them.
 
 ## [0.12.3] - 2026-12-02
 

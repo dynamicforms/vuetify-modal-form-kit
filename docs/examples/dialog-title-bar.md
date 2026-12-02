@@ -9,6 +9,7 @@ dialog with its own result, in a dialog opened from code and in a `<df-modal>` d
 
 - **Clicking Minimise** - runs its handler; the dialog settles with `minimise`. While the handler runs, Cancel, Export
   and the close button are disabled.
+- **Long title** - the title is clipped before the title bar buttons.
 - **While Export runs** - Minimise is disabled.
 - **The close button and Esc** - run Cancel, the `defaultReject` action. Enter runs Export, the `defaultConfirm`
   action. Neither key runs Minimise.

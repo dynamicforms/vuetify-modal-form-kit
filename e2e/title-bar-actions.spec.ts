@@ -57,6 +57,28 @@ for (const variant of [
       await expect(result(page)).toContainText(`export${variant.suffix}`);
     });
 
+    test('a long title ends before the title bar buttons, and the title bar keeps its height', async ({ page }) => {
+      await open(page);
+      const titleBar = openDialog(page).locator('.v-card-title');
+      // offsetHeight: the dialog's transition scales its bounding box
+      const height = () => titleBar.evaluate((el) => (el as HTMLElement).offsetHeight);
+      const shortHeight = await height();
+      await page.keyboard.press('Escape');
+      await expect(openDialog(page)).toHaveCount(0);
+
+      await page.getByRole('checkbox', { name: 'Long title' }).check();
+      await open(page);
+      const content = openDialog(page).locator('.df-modal-title-content');
+      await expect(content).toContainText('attendance');
+      const text = (await content.boundingBox())!;
+      const minimise = (await minimiseButton(page).boundingBox())!;
+      const bar = (await titleBar.boundingBox())!;
+      expect(text.x + text.width).toBeLessThanOrEqual(minimise.x);
+      expect(await height()).toBe(shortHeight);
+      expect(minimise.y).toBeGreaterThanOrEqual(bar.y);
+      expect(minimise.y + minimise.height).toBeLessThanOrEqual(bar.y + bar.height);
+    });
+
     test('the close button and Escape run Cancel, Enter runs Export', async ({ page }) => {
       await open(page);
       await titleCloseButton(page).click();

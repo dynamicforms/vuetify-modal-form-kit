@@ -88,6 +88,7 @@ icon button before the [close button](#the-close-button):
 - Enter and Escape do not run a title bar action unless it also states `defaultConfirm` or `defaultReject`. A title bar
   action that states `defaultReject` is the dialog's [close button](#the-close-button): the dialog draws its own button
   for it, with its icon, and no `x`.
+- A long title is clipped before the buttons. The buttons do not make the title bar taller.
 - `titleBar` is a flag of the whole action, like `defaultConfirm`: a breakpoint's `titleBar` is not read. The package
   adds it to the `ActionRenderOptions` type of `@dynamicforms/vuetify-inputs`; `isTitleBarAction(action)` reads it.
 

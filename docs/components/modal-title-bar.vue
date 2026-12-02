@@ -5,6 +5,7 @@
       <v-card-text class="px-0">
         Each dialog has a Minimise action in its title bar, next to the close button. Minimise closes the dialog with
         its own result after a short wait; the close button and Esc run Cancel, Enter runs Export.
+        <v-checkbox v-model="longTitle" label="Long title" hide-details />
       </v-card-text>
       <v-card-actions class="px-0">
         <v-btn color="primary" prepend-icon="mdi-export" @click="openFromCode">Export From Code</v-btn>
@@ -32,12 +33,15 @@
 <script setup lang="ts">
 import { ExecuteAction } from '@dynamicforms/vue-forms';
 import { Action, DfActions, RenderableValue } from '@dynamicforms/vuetify-inputs';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { DfModal, isTitleBarAction, modal, ModalView } from '../../src';
 
+const longTitle = ref(false);
 const lastResult = ref<string | null>(null);
-const templateTitle = new RenderableValue('Export (template)');
+const longText = ' of every member, with their payments, events and attendance in the selected season';
+const title = computed(() => `Export${longTitle.value ? longText : ''}`);
+const templateTitle = new RenderableValue(() => `Export (template)${longTitle.value ? longText : ''}`);
 const isOpen = ref(false);
 
 // longer than a dialog transition: the other actions and the close button are disabled meanwhile
@@ -77,7 +81,7 @@ function exportActions(settle?: (result: string) => void) {
 }
 
 async function openFromCode() {
-  lastResult.value = await modal.message('Export', 'The export runs on the server and takes a while.', {
+  lastResult.value = await modal.message(title.value, 'The export runs on the server and takes a while.', {
     actions: exportActions(),
   });
 }

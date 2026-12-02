@@ -14,20 +14,19 @@
   >
     <v-card>
       <v-card-title style="padding: 0">
-        <v-sheet
-          :color="resolvedColor"
-          class="d-flex align-center px-4 py-4"
-          :class="{ 'position-relative': titleBarButtons.length || showsCloseButton }"
-          :elevation="resolvedColor ? 4 : 0"
-        >
-          <v-icon v-if="icon" class="me-2" :icon="icon" />
-          <slot name="title">
-            <messages-widget :message="title ? [title] : []" />
-          </slot>
+        <v-sheet :color="resolvedColor" class="d-flex align-center px-4 py-4" :elevation="resolvedColor ? 4 : 0">
+          <!-- clips a long title before the buttons -->
+          <div class="df-modal-title-content d-flex align-center flex-grow-1" style="min-width: 0; overflow: hidden">
+            <v-icon v-if="icon" class="me-2" :icon="icon" />
+            <slot name="title">
+              <messages-widget :message="title ? [title] : []" />
+            </slot>
+          </div>
+          <!-- no height: the buttons do not make the title bar taller; they end 0.25em from its right edge -->
           <div
             v-if="titleBarButtons.length || showsCloseButton"
-            class="df-modal-title-actions position-absolute d-flex align-center"
-            style="right: 0.25em"
+            class="df-modal-title-actions d-flex align-center ms-2"
+            style="flex: none; height: 0; margin-inline-end: calc(0.25em - 16px)"
           >
             <v-btn
               v-for="({ action, options }, index) in titleBarButtons"
