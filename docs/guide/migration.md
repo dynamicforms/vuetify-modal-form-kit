@@ -63,6 +63,13 @@ Vuetify 4 draws the dialogs with Material Design 3: the buttons' labels are not 
 have MD3 names (`text-subtitle-1` is `text-title-medium`), and the title bar's elevation has an MD3 shadow. The close
 button in the title bar draws `$close` from the application's icon set instead of the class `mdi-close`.
 
+::: warning Content sized in em in the title bar
+The dialog's title bar is a `v-card-title`. Vuetify 4 sets its text to `1.375rem` / weight 400, Vuetify 3 to
+`1.25rem` / weight 500: the text is 10 % larger. Content in the `title` slot of `<df-modal>` (or in any other
+`v-card-title`) that sizes itself in em, e.g. a toolbar with buttons and icons sized in em, grows by the same 10 %.
+Give such content an explicit `font-size` to keep its former size.
+:::
+
 ### Checklist for 0.12.0
 
 1. Upgrade to Vuetify 4 and `@dynamicforms/vuetify-inputs` 0.17.0, following their migration guides.
