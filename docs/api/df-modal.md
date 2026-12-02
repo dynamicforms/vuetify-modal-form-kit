@@ -128,7 +128,8 @@ gets the actions without the title bar ones; otherwise the action has a second b
 
 The `x` in the title bar runs the action Escape runs: the `defaultReject` action of the `actions` prop that is
 [reachable](#keyboard-shortcuts). The dialog draws the `x` only while there is such an action and it is not a
-[title bar action](#title-bar-actions). A dialog of the
+[title bar action](#title-bar-actions). Its `aria-label` and `title` are the library's
+[translation](/guide/getting-started#translating-the-library-s-strings) of `Close`. A dialog of the
 `modal` service therefore settles from the `x` with that action's key - `'close'` from `modal.message()`, `'no'`
 from `modal.yesNo()`.
 

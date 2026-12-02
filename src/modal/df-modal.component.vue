@@ -45,7 +45,15 @@
             >
               <v-icon v-if="options.icon" :icon="options.icon" />
             </v-btn>
-            <v-btn v-if="showsCloseButton" icon variant="text" :disabled="busy" @click="(e: MouseEvent) => onClose(e)">
+            <v-btn
+              v-if="showsCloseButton"
+              icon
+              variant="text"
+              :aria-label="translate('Close')"
+              :title="translate('Close')"
+              :disabled="busy"
+              @click="(e: MouseEvent) => onClose(e)"
+            >
               <v-icon icon="$close" />
             </v-btn>
           </div>
@@ -88,6 +96,7 @@ import { focusedElement, focusWithin, holdPointerTracking, interactionElements, 
 import { defaultDialogSize, resolveDialogSize } from './dialog-size';
 import modalDefaults from './modal-defaults';
 import dialogTracker from './top-modal-tracker';
+import { translate } from './translations';
 
 const props = withDefaults(defineProps<DfModalProps>(), {
   modelValue: false,

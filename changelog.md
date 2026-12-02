@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   replaces the close button. A dialog of the `modal` service given only title bar actions gets its default actions.
   `isTitleBarAction(action)` reads the flag.
 
+### Fixed
+
+- The close button in the title bar is named: its `aria-label` and `title` are the library's translation of `Close`.
+
 ## [0.12.3] - 2026-12-02
 
 ### Fixed

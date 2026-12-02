@@ -568,4 +568,12 @@ describe('how the title bar draws its actions', () => {
     await flushPromises();
     expect(handler).toHaveBeenCalledTimes(1);
   });
+
+  it('names the close button', async () => {
+    const view = await mountWith([cancelAction()]);
+    const close = titleBarButtons(view);
+    expect(close).toHaveLength(1);
+    expect(close[0].attributes('aria-label')).toBe('Close');
+    expect(close[0].attributes('title')).toBe('Close');
+  });
 });

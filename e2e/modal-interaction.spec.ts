@@ -23,7 +23,7 @@ test.describe('dialogs opened from code', () => {
     await expect(openDialog(page)).toHaveCount(0);
 
     await show.click();
-    await openDialog(page).getByRole('button', { name: 'Close' }).click();
+    await openDialog(page).locator('.v-card-actions').getByRole('button', { name: 'Close' }).click();
     await expect(openDialog(page)).toHaveCount(0);
 
     await show.click();
@@ -33,7 +33,7 @@ test.describe('dialogs opened from code', () => {
 
   test('a message dialog draws its button in Material Design 3, without uppercase', async ({ page }) => {
     await page.getByRole('button', { name: 'Show Message' }).click();
-    const close = openDialog(page).getByRole('button', { name: 'Close' });
+    const close = openDialog(page).locator('.v-card-actions').getByRole('button', { name: 'Close' });
 
     await expect(close).toHaveCSS('text-transform', 'none');
     await expect(close).toHaveText('Close');
