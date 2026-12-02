@@ -85,7 +85,9 @@ icon button before the [close button](#the-close-button):
   [`modal` service](./modal-service), the action settles the dialog with its name.
 - The button is disabled while the action is not [reachable](#keyboard-shortcuts): while another action of the
   dialog runs, and while the action itself runs.
-- Enter and Escape do not run a title bar action unless it also states `defaultConfirm` or `defaultReject`.
+- Enter and Escape do not run a title bar action unless it also states `defaultConfirm` or `defaultReject`. A title bar
+  action that states `defaultReject` is the dialog's [close button](#the-close-button): the dialog draws its own button
+  for it, with its icon, and no `x`.
 - `titleBar` is a flag of the whole action, like `defaultConfirm`: a breakpoint's `titleBar` is not read. The package
   adds it to the `ActionRenderOptions` type of `@dynamicforms/vuetify-inputs`; `isTitleBarAction(action)` reads it.
 
@@ -125,7 +127,8 @@ gets the actions without the title bar ones; otherwise the action has a second b
 ## The close button
 
 The `x` in the title bar runs the action Escape runs: the `defaultReject` action of the `actions` prop that is
-[reachable](#keyboard-shortcuts). The dialog draws the `x` only while there is such an action. A dialog of the
+[reachable](#keyboard-shortcuts). The dialog draws the `x` only while there is such an action and it is not a
+[title bar action](#title-bar-actions). A dialog of the
 `modal` service therefore settles from the `x` with that action's key - `'close'` from `modal.message()`, `'no'`
 from `modal.yesNo()`.
 

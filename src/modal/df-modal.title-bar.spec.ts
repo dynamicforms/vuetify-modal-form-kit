@@ -554,4 +554,18 @@ describe('how the title bar draws its actions', () => {
     await flushPromises();
     expect(titleButton(view, 'Minimise').find('i').attributes('data-icon')).toBe('mdi-window-minimize');
   });
+
+  it('draws a title bar action that is also the reject action once, without a close button', async () => {
+    const handler = vi.fn();
+    const minimise = new Action({
+      value: { name: 'minimise', label: 'Minimise', icon: 'mdi-window-minimize', titleBar: true, defaultReject: true },
+    });
+    minimise.registerAction(new Form.ExecuteAction(handler));
+    const view = await mountWith([minimise, saveAction()]);
+
+    expect(titleBarButtons(view).map((b) => b.attributes('aria-label'))).toEqual(['Minimise']);
+    press('Escape');
+    await flushPromises();
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
 });

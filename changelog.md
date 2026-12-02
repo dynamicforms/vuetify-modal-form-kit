@@ -11,8 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Title bar actions: an action whose value states `titleBar: true` is drawn as an icon button in the dialog's title
   bar, before the close button, and not in the actions row. It runs like any other action of the dialog; the close
-  button and Escape still run the `defaultReject` action. A dialog of the `modal` service given only title bar actions
-  gets its default actions. `isTitleBarAction(action)` reads the flag.
+  button and Escape still run the `defaultReject` action, and a title bar action that is the `defaultReject` one
+  replaces the close button. A dialog of the `modal` service given only title bar actions gets its default actions.
+  `isTitleBarAction(action)` reads the flag.
 
 ## [0.12.3] - 2026-12-02
 

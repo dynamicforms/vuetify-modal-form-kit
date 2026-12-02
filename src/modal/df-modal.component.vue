@@ -299,12 +299,15 @@ const rejectAction = computed(() =>
   props.actions.find((action) => renderOptions(action).defaultReject && isReachable(action)),
 );
 
+// a reject action drawn in the title bar is its own button there: the dialog draws no close button for it
+const hasCloseButton = computed(() => rejectAction.value !== undefined && !isTitleBarAction(rejectAction.value));
+
 // kept, disabled, while an action runs: the dialog on screen keeps the close button it had before the run
 watchEffect(() => {
-  if (isShown.value && !busy.value) closeButtonWhenIdle.set(sym.value, rejectAction.value !== undefined);
+  if (isShown.value && !busy.value) closeButtonWhenIdle.set(sym.value, hasCloseButton.value);
 });
 const showsCloseButton = computed(() =>
-  busy.value ? (closeButtonWhenIdle.get(sym.value) ?? false) : rejectAction.value !== undefined,
+  busy.value ? (closeButtonWhenIdle.get(sym.value) ?? false) : hasCloseButton.value,
 );
 
 function onClose(e: MouseEvent) {
