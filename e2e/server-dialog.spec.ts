@@ -1,4 +1,4 @@
-import { openDialog, openPage } from './helpers';
+import { openDialog, openPage, titleCloseButton } from './helpers';
 import { expect, type Page, test } from './test';
 
 const answers = [
@@ -110,6 +110,22 @@ test.describe('a form dialog saving to a server', () => {
       });
     });
   }
+
+  test('while Save runs, Cancel, the close button, Escape and Enter wait for its answer', async ({ page }) => {
+    await choose(page, 'after 1 s');
+    await page.getByRole('button', { name: 'Edit Record' }).click();
+    const dialog = dialogTitled(page, 'Edit record');
+    await dialog.getByRole('button', { name: 'Save' }).click();
+
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    await expect(titleCloseButton(page)).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Enter');
+    await dialog.getByRole('button', { name: 'Cancel' }).click({ force: true });
+
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(lastResult(page)).toHaveText('save: record 42, Ana Novak');
+  });
 
   test('Cancel settles the dialog with cancel', async ({ page }) => {
     await page.getByRole('button', { name: 'Edit Record' }).click();

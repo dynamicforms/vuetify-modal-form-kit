@@ -145,7 +145,8 @@ hold:
 | `canExecute()` | `true` for every `ExecuteAction` registered on the action. A `SubmitAction` returns `false` while its target is invalid or a validation is running. |
 
 `<df-actions>` disables a button while its action is not `executable`, and shows it `loading` while the action is
-busy.
+busy. While an action of the `actions` prop is busy, the dialog takes its other actions and the close button out of
+reach, so it settles only with that action's answer.
 
 A handler that rejects is passed to `app.config.errorHandler`, with `'df-modal keyboard shortcut'` as the info
 string, or to `console.error` where the app has no handler; a document listener has no Vue error handling of its

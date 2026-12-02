@@ -269,6 +269,42 @@ describe('dialog actions answered by the application', () => {
       }
     });
 
+    it('while an action runs, the other actions, Escape, Enter and the close button wait for its answer', async () => {
+      const save = new Action({ value: { label: 'Save' } });
+      const cancel = new Action({ value: { label: 'Cancel', defaultReject: true } });
+      const other = new Action({ value: { label: 'Other', defaultConfirm: true } });
+      save.registerAction(new Form.ExecuteAction(() => respond(timing, 'stored')));
+      const dialog = modal.message('Save', 'Store?', { actions: { save, cancel, other } });
+      const state = track(dialog);
+      await flushPromises();
+      const closeButton = () => view.findAll('button.action').find((b) => b.text() === '')!;
+
+      await button(view, 'Save').trigger('click');
+      if (save.busy) {
+        expect(button(view, 'Cancel').attributes('disabled')).toBeDefined();
+        expect(button(view, 'Other').attributes('disabled')).toBeDefined();
+        expect(closeButton().attributes('disabled')).toBeDefined();
+        press('Escape');
+        press('Enter');
+        // a settled dialog leaves the stack at once
+        expect(modal.openCount).toBe(1);
+      }
+      await afterResponse();
+
+      if (fails) {
+        expect(state.result).toBeUndefined();
+        expect(button(view, 'Cancel').attributes('disabled')).toBeUndefined();
+        expect(button(view, 'Other').attributes('disabled')).toBeUndefined();
+        expect(closeButton().attributes('disabled')).toBeUndefined();
+        press('Escape');
+        await afterResponse();
+        expect(state.result).toBe('cancel');
+      } else {
+        expect(state.result).toBe('save');
+        expect(dialog.payload).toBe('stored');
+      }
+    });
+
     it('closed from outside while the handler runs: settles with the close, the answer changes nothing', async () => {
       const save = new Action({ value: { label: 'Save' } });
       save.registerAction(new Form.ExecuteAction(() => respond(timing, 'late')));

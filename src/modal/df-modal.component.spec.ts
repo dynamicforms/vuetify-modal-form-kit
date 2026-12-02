@@ -263,7 +263,7 @@ describe('DfModal', () => {
       document.querySelector('.v-overlay-container')?.remove();
     });
 
-    it('executes the defaultConfirm action on Enter and the defaultReject one on Esc', () => {
+    it('executes the defaultConfirm action on Enter and the defaultReject one on Esc', async () => {
       const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
       const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
 
@@ -271,6 +271,7 @@ describe('DfModal', () => {
 
       press('Enter');
       expect(confirm.spy).toHaveBeenCalledTimes(1);
+      await flushPromises();
 
       press('Escape');
       expect(reject.spy).toHaveBeenCalledTimes(1);
@@ -380,7 +381,7 @@ describe('DfModal', () => {
       wrapper.unmount();
     });
 
-    it('leaves the keystroke to a non-persistent overlay open above the dialog', () => {
+    it('leaves the keystroke to a non-persistent overlay open above the dialog', async () => {
       const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
       const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
       const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action, reject.action] });
@@ -397,6 +398,7 @@ describe('DfModal', () => {
       // the menu is gone, so the next Escape is the dialog's own
       menu.remove();
       press('Escape');
+      await flushPromises();
       press('Enter');
       expect(reject.spy).toHaveBeenCalledTimes(1);
       expect(confirm.spy).toHaveBeenCalledTimes(1);
@@ -502,7 +504,7 @@ describe('DfModal', () => {
       wrapper.unmount();
     });
 
-    it('answers the keyboard under a snackbar, which takes no keystroke', () => {
+    it('answers the keyboard under a snackbar, which takes no keystroke', async () => {
       const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
       const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
       const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action, reject.action] });
@@ -512,6 +514,7 @@ describe('DfModal', () => {
       openOverlay('v-snackbar', 2010);
 
       press('Escape');
+      await flushPromises();
       press('Enter');
       expect(reject.spy).toHaveBeenCalledTimes(1);
       expect(confirm.spy).toHaveBeenCalledTimes(1);
@@ -519,7 +522,7 @@ describe('DfModal', () => {
       wrapper.unmount();
     });
 
-    it('leaves Escape to a tooltip above the dialog and answers Enter under it', () => {
+    it('leaves Escape to a tooltip above the dialog and answers Enter under it', async () => {
       const confirm = actionWithSpy({ label: 'Save', defaultConfirm: true });
       const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
       const wrapper = mountModal({ modelValue: true, dialogId, actions: [confirm.action, reject.action] });
@@ -534,6 +537,7 @@ describe('DfModal', () => {
       expect(confirm.spy).toHaveBeenCalledTimes(1);
 
       tooltip.remove();
+      await flushPromises();
       press('Escape');
       expect(reject.spy).toHaveBeenCalledTimes(1);
 
@@ -592,6 +596,42 @@ describe('DfModal', () => {
       release();
       await nextTick();
       wrapper.unmount();
+    });
+
+    it('takes the other actions out of reach while one runs, and keeps the close button, disabled', async () => {
+      let release: () => void = () => {};
+      const save = new Action({ value: { label: 'Save' } });
+      save.registerAction(new ExecuteAction(() => new Promise<void>((resolve) => (release = resolve))));
+      const confirm = actionWithSpy({ label: 'Other', defaultConfirm: true });
+      const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
+      const wrapper = mountModal({ modelValue: true, dialogId, actions: [save, confirm.action, reject.action] });
+
+      save.execute();
+      await nextTick();
+      expect(confirm.action.executable).toBe(false);
+      expect(reject.action.executable).toBe(false);
+      expect(wrapper.find('button').attributes('disabled')).toBeDefined();
+      press('Enter');
+      press('Escape');
+      await wrapper.find('button').trigger('click');
+      expect(confirm.spy).not.toHaveBeenCalled();
+      expect(reject.spy).not.toHaveBeenCalled();
+
+      release();
+      await flushPromises();
+      expect(confirm.action.executable).toBe(true);
+      expect(reject.action.executable).toBe(true);
+      expect(wrapper.find('button').attributes('disabled')).toBeUndefined();
+      press('Escape');
+      expect(reject.spy).toHaveBeenCalledTimes(1);
+      await flushPromises();
+
+      // unmounted, the dialog no longer holds its actions
+      save.execute();
+      wrapper.unmount();
+      expect(reject.action.executable).toBe(true);
+      release();
+      await flushPromises();
     });
 
     it('routes a failing handler to the app error handler instead of leaving a rejection unhandled', async () => {

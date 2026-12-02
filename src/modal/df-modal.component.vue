@@ -30,6 +30,7 @@
             variant="text"
             class="position-absolute"
             style="right: 0.25em"
+            :disabled="busy"
             @click="(e: MouseEvent) => onClose(e)"
           >
             <v-icon icon="$close" />
@@ -55,7 +56,7 @@
 import * as Form from '@dynamicforms/vue-forms';
 import { DfInputHint, MessagesWidget, useShownErrors } from '@dynamicforms/vuetify-inputs';
 import { getRenderOptionsForBreakpoint, useBreakpoint } from '@dynamicforms/vuetify-inputs';
-import { computed, getCurrentInstance, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, getCurrentInstance, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue';
 import { useDisplay } from 'vuetify';
 
 import { DfModalProps, DfModalSlots } from './df-modal.types';
@@ -216,12 +217,41 @@ function run(action: Form.Action, e: Event) {
   });
 }
 
+// while an action of the dialog runs, its other actions are not executable: the dialog settles with that run's answer
+class BusyLock extends Form.ExecuteAction {
+  canExecute(action: Form.FieldBase) {
+    return !props.actions.some((other) => other !== action && other.busy);
+  }
+}
+const busyLocks = new Map<Form.Action, BusyLock>();
+function lockActions(actions: Form.Action[]) {
+  busyLocks.forEach((lock, action) => {
+    if (actions.includes(action)) return;
+    action.unregisterAction(lock);
+    busyLocks.delete(action);
+  });
+  actions.forEach((action) => {
+    if (busyLocks.has(action)) return;
+    const lock = new BusyLock((field, supr, ...params) => supr(field, ...params));
+    action.registerAction(lock);
+    busyLocks.set(action, lock);
+  });
+}
+// sync: the locks are in place before the actions render
+watch(() => props.actions, lockActions, { immediate: true, flush: 'sync' });
+
+const busy = computed(() => props.actions.some((action) => action.busy));
+
 // the action Escape and the header's close button run
 const rejectAction = computed(() =>
   props.actions.find((action) => renderOptions(action).defaultReject && isReachable(action)),
 );
 
-const showsCloseButton = computed(() => rejectAction.value !== undefined);
+// kept, disabled, while an action runs
+const showsCloseButton = ref(false);
+watchEffect(() => {
+  if (!busy.value) showsCloseButton.value = rejectAction.value !== undefined;
+});
 
 function onClose(e: MouseEvent) {
   if (rejectAction.value) run(rejectAction.value, e);
@@ -300,6 +330,7 @@ onUnmounted(() => {
   releasePointerTracking?.();
   window.removeEventListener('keydown', onKeydownCapture, true);
   document.removeEventListener('keydown', onKeydown);
+  lockActions([]);
   // an api-owned entry stays: its promise is still unsettled
   if (!props.dialogId) dialogTracker.remove(sym.value);
   // <modal-view> unmounts this component when its last dialog closes
