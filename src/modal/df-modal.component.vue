@@ -56,7 +56,17 @@
 import * as Form from '@dynamicforms/vue-forms';
 import { DfInputHint, MessagesWidget, useShownErrors } from '@dynamicforms/vuetify-inputs';
 import { getRenderOptionsForBreakpoint, useBreakpoint } from '@dynamicforms/vuetify-inputs';
-import { computed, getCurrentInstance, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue';
+import {
+  computed,
+  getCurrentInstance,
+  nextTick,
+  onBeforeMount,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch,
+  watchEffect,
+} from 'vue';
 import { useDisplay } from 'vuetify';
 
 import { DfModalProps, DfModalSlots } from './df-modal.types';
@@ -203,8 +213,15 @@ function renderOptions(action: Form.Action) {
   return getRenderOptionsForBreakpoint(action.value ?? {}, breakpoint.value);
 }
 
+// while an action of the dialog on screen runs, its other actions are not executable: the dialog settles with that
+// run's answer. A covered or closed dialog holds nothing, so a dialog above it can run an action the two share.
+function heldByRun(action: Form.FieldBase) {
+  return isShown.value && props.actions.some((other) => other !== action && other.busy);
+}
+
+// checks heldByRun() itself: a lock registered on mount changes no state that a computed reading `executable` tracks
 function isReachable(action: Form.Action) {
-  return action.executable;
+  return action.executable && !heldByRun(action);
 }
 
 // a rejection goes to the app's errorHandler, as it would from a template handler
@@ -217,11 +234,9 @@ function run(action: Form.Action, e: Event) {
   });
 }
 
-// while an action of the dialog on screen runs, its other actions are not executable: the dialog settles with that
-// run's answer. A covered or closed dialog locks nothing, so a dialog above it can run an action the two share.
 class BusyLock extends Form.ExecuteAction {
   canExecute(action: Form.FieldBase) {
-    return !isShown.value || !props.actions.some((other) => other !== action && other.busy);
+    return !heldByRun(action);
   }
 }
 const busyLocks = new Map<Form.Action, BusyLock>();
@@ -238,8 +253,9 @@ function lockActions(actions: Form.Action[]) {
     busyLocks.set(action, lock);
   });
 }
-// sync: the locks are in place before the actions render
-watch(() => props.actions, lockActions, { immediate: true, flush: 'sync' });
+// sync: the locks are in place before the actions render. Not in setup(): a server render runs no unmount hook to
+// remove them.
+onBeforeMount(() => watch(() => props.actions, lockActions, { immediate: true, flush: 'sync' }));
 
 const busy = computed(() => props.actions.some((action) => action.busy));
 

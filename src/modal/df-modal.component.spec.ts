@@ -11,7 +11,8 @@ import { Action, RenderableValue } from '@dynamicforms/vuetify-inputs';
 import { flushPromises, mount } from '@vue/test-utils';
 import { omit } from 'lodash-es';
 import { vi } from 'vitest';
-import { nextTick } from 'vue';
+import { createSSRApp, h, nextTick } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import { createVuetify } from 'vuetify';
 import * as vuetifyComponents from 'vuetify/components';
 
@@ -658,6 +659,15 @@ describe('DfModal', () => {
       await flushPromises();
       expect(cancel.action.executable).toBe(true);
       below.unmount();
+    });
+
+    it('registers nothing on its actions in a server render, which never unmounts it', async () => {
+      const cancel = new Action({ value: { label: 'Cancel', defaultReject: true } });
+      const register = vi.spyOn(cancel, 'registerAction');
+      const app = createSSRApp({ render: () => h(DfModal, { modelValue: false, actions: [cancel] }) });
+      app.use(createVuetify({ components: vuetifyComponents }));
+      await renderToString(app);
+      expect(register).not.toHaveBeenCalled();
     });
 
     it('routes a failing handler to the app error handler instead of leaving a rejection unhandled', async () => {
