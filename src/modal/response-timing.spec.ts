@@ -356,6 +356,63 @@ describe('dialog actions answered by the application', () => {
       },
     );
 
+    it.each(['before', 'after'])(
+      'a dialog with the same action opened on top while the handler runs (executor registered %s): the dialog ' +
+        'acted in settles',
+      async (order) => {
+        const save = new Action({ value: { label: 'Save' } });
+        const executor = new Form.SubmitAction(
+          () => save,
+          () => respond(timing, 'stored'),
+        );
+        if (order === 'before') save.registerAction(executor);
+        const dialog = modal.message('Save', 'Store?', { actions: { save } });
+        if (order === 'after') save.registerAction(executor);
+        const state = track(dialog);
+        await flushPromises();
+
+        button(view, 'Save').trigger('click');
+        // e.g. an action reused by every dialog of its kind, in a dialog the application opens meanwhile
+        const over = modal.message('Over', 'Another record', { actions: { save } });
+        const overState = track(over);
+        await afterResponse();
+
+        expect(state.result).toBe(fails ? undefined : 'save');
+        expect(overState.result).toBeUndefined();
+        expect(modal.isTop(over)).toBe(true);
+        expect(modal.openCount).toBe(fails ? 2 : 1);
+        await closeAll(over, dialog);
+      },
+    );
+
+    it.each(['before', 'after'])(
+      'one action in two stacked dialogs, the top one closed while the handler runs (executor registered %s): ' +
+        'the dialog under it stays open',
+      async (order) => {
+        const save = new Action({ value: { label: 'Save' } });
+        const executor = new Form.SubmitAction(
+          () => save,
+          () => respond(timing, 'stored'),
+        );
+        if (order === 'before') save.registerAction(executor);
+        const under = modal.message('Under', 'first', { actions: { save } });
+        const over = modal.message('Over', 'second', { actions: { save } });
+        if (order === 'after') save.registerAction(executor);
+        const underState = track(under);
+        const overState = track(over);
+        await flushPromises();
+
+        button(view, 'Save').trigger('click');
+        over.close('cancelled');
+        await afterResponse();
+
+        expect(overState.result).toBe('cancelled');
+        expect(underState.result).toBeUndefined();
+        expect(modal.isTop(under)).toBe(true);
+        await closeAll(under);
+      },
+    );
+
     it('one action in two stacked dialogs: the run settles the dialog on top only', async () => {
       const save = new Action({ value: { label: 'Save' } });
       save.registerAction(new Form.ExecuteAction(() => respond(timing, 'stored')));

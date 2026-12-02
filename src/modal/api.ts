@@ -207,8 +207,17 @@ export interface ModalData {
 export const dialogKey: InjectionKey<{ readonly value: CloseablePromise<string> | undefined }> = Symbol('dialog');
 
 const modalDefinitions = {} as Record<symbol, ModalData>;
-// the actions that settle each open dialog
-const settlingActions = {} as Record<symbol, ReadonlyMap<Form.Action, unknown>>;
+// The dialogs each run of an action reaches; the one opened last (on top when the run started) settles.
+interface ActionRun {
+  // a step of `steps` taken when the first dialog was reached: a handler registered later is not in the run
+  reachedAt: number;
+  reached: { order: number; settle: (answer: unknown) => void }[];
+}
+const runs = new WeakMap<Form.Action, ActionRun[]>();
+// numbers the dialogs in the order they open, which is their order on the stack
+let openedDialogs = 0;
+// orders the resolver registrations and the runs' first reached dialogs
+let steps = 0;
 // The mounted <modal-view> instances, in the order they mounted. One dialog stack is drawn by one view, so the
 // first of these draws and the rest render nothing; a view that leaves hands the drawing to the next one still up.
 export const mountedViews = ref<symbol[]>([]);
@@ -319,23 +328,41 @@ class ModalAPI {
 
     const id = Symbol('modalstack');
 
-    // one ExecuteAction per settling action; after the chain runs it settles the dialog if the executed element is
-    // the bound one and the dialog is on top; removed on settle or when the action stops settling
+    const order = ++openedDialogs;
+    // one ExecuteAction per settling action; once the chain has returned, the run settles the dialog it picks (see
+    // `ActionRun`); removed on settle or when the action stops settling
     const registered = new Map<Form.Action, Form.ExecuteAction>();
     const attachResolver = (target: Form.Action, name: string) => {
+      const registeredAt = ++steps;
       const handler = new Form.ExecuteAction(async (field, supr, ...params) => {
-        // the guard settles this dialog only for the binding it holds, and not where a dialog above it holds the same
-        // action: that dialog is the one the run was started in. A dialog opened above it while the executor runs
-        // with other actions does not keep it open.
-        const settles =
-          field === target && !dialogTracker.above(id).some((above) => settlingActions[above]?.has(target));
-        const answer = await supr(field, ...params);
-        // A refused run reaches nothing here: an abort travels the chain as a throw, and only the trigger turns it
-        // into the answer execute() resolves with, so the dialog stays open.
-        if (settles) resolvePromise(field.fieldName || name, answer);
-        // the answer the chain reached, not this handler's own: an action handed to a dialog goes on reporting
-        // what its own executor returned
-        return answer;
+        // settles this dialog only for the binding it holds
+        if (field !== target) return supr(field, ...params);
+        const settle = (answer: unknown) => resolvePromise(field.fieldName || name, answer);
+        const active = runs.get(target) ?? [];
+        // a run that reached this dialog already, or started before this handler was registered, is another run
+        const joined = active.find(
+          (run) => run.reachedAt > registeredAt && !run.reached.some((dialog) => dialog.order === order),
+        );
+        if (joined) {
+          // the first dialog the run reached settles the one it picks once the chain has returned
+          joined.reached.push({ order, settle });
+          return supr(field, ...params);
+        }
+        // of stacked dialogs sharing the action, the one on top when the run started settles
+        const run: ActionRun = { reachedAt: ++steps, reached: [{ order, settle }] };
+        runs.set(target, [...active, run]);
+        try {
+          const answer = await supr(field, ...params);
+          // a refused run throws through the chain, so the dialog stays open
+          run.reached.reduce((last, dialog) => (dialog.order > last.order ? dialog : last)).settle(answer);
+          // the answer the chain reached, not this handler's own: an action handed to a dialog goes on reporting
+          // what its own executor returned
+          return answer;
+        } finally {
+          const left = (runs.get(target) ?? []).filter((other) => other !== run);
+          if (left.length) runs.set(target, left);
+          else runs.delete(target);
+        }
       });
       target.registerAction(handler);
       registered.set(target, handler);
@@ -377,7 +404,6 @@ class ModalAPI {
         isSettled = true;
         dialogTracker.remove(id);
         delete modalDefinitions[id];
-        delete settlingActions[id];
         detachResolvers(new Set());
         // read off the promise once it has settled: the dialog resolves with the key, which stays a string.
         // `null` is what a chain with no executor answers, and is no payload.
@@ -392,7 +418,6 @@ class ModalAPI {
     promise.props = props;
 
     dialogTracker.push(id);
-    settlingActions[id] = registered;
     modalDefinitions[id] = {
       dialogId: id,
       props,

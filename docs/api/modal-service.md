@@ -245,7 +245,8 @@ the dialog settles and when a write to `props.actions` or `props.form` removes t
 The handler settles the dialog once the action's `ExecuteAction` chain has returned, whenever that is. A dialog opened
 over it while an `async` executor runs does not keep it open: the dialog leaves the stack under the one on top, which
 stays on screen. If the dialog was closed with `.close(value)` before the executor returned, the executor's result does
-not settle it again, and `.payload` stays `undefined`.
+not settle it again, and `.payload` stays `undefined`. An `ExecuteAction` registered after the dialog opens has to
+call `supr` for the dialog to settle.
 
 ### Default actions
 
