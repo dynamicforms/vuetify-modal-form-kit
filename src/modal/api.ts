@@ -207,9 +207,7 @@ export interface ModalData {
 export const dialogKey: InjectionKey<{ readonly value: CloseablePromise<string> | undefined }> = Symbol('dialog');
 
 const modalDefinitions = {} as Record<symbol, ModalData>;
-// The dialogs each run of an action reaches, per action while its runs go on. A run walks the handlers registered
-// when it started: the dialogs that held the action then, whether it reaches them before or after the application's
-// executors. The one opened last settles.
+// The dialogs each run of an action reaches; the one opened last (on top when the run started) settles.
 interface ActionRun {
   // a step of `steps` taken when the first dialog was reached: a handler registered later is not in the run
   reachedAt: number;
@@ -341,8 +339,7 @@ class ModalAPI {
         if (field !== target) return supr(field, ...params);
         const settle = (answer: unknown) => resolvePromise(field.fieldName || name, answer);
         const active = runs.get(target) ?? [];
-        // a run reaches each dialog once and only the handlers registered before it started: a run that has reached
-        // this dialog already, or started before this handler was registered, is another run of the action
+        // a run that reached this dialog already, or started before this handler was registered, is another run
         const joined = active.find(
           (run) => run.reachedAt > registeredAt && !run.reached.some((dialog) => dialog.order === order),
         );
@@ -351,14 +348,12 @@ class ModalAPI {
           joined.reached.push({ order, settle });
           return supr(field, ...params);
         }
-        // The run started in the dialog opened last among the ones it reaches: of stacked dialogs sharing the action,
-        // the one on top. A dialog opened, or closed, while the executor runs does not change which one that is.
+        // of stacked dialogs sharing the action, the one on top when the run started settles
         const run: ActionRun = { reachedAt: ++steps, reached: [{ order, settle }] };
         runs.set(target, [...active, run]);
         try {
           const answer = await supr(field, ...params);
-          // A refused run reaches nothing here: an abort travels the chain as a throw, and only the trigger turns it
-          // into the answer execute() resolves with, so the dialog stays open.
+          // a refused run throws through the chain, so the dialog stays open
           run.reached.reduce((last, dialog) => (dialog.order > last.order ? dialog : last)).settle(answer);
           // the answer the chain reached, not this handler's own: an action handed to a dialog goes on reporting
           // what its own executor returned
