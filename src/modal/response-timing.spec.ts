@@ -18,6 +18,16 @@ const succeeding: Timing[] = ['sync', 'resolved', 'macrotask', 'delayed'];
 const failing: Timing[] = ['throws', 'rejected', 'rejected later'];
 const timings: Timing[] = [...succeeding, ...failing];
 
+// the delayed answers not settled yet; afterResponse waits for them rather than for the clock alone
+const pending = new Set<Promise<unknown>>();
+
+function delayed<T>(promise: Promise<T>): Promise<T> {
+  pending.add(promise);
+  const forget = () => pending.delete(promise);
+  promise.then(forget, forget);
+  return promise;
+}
+
 function respond<T>(timing: Timing, value: T, error = new Error('the server said no')): T | Promise<T> {
   switch (timing) {
     case 'sync':
@@ -29,17 +39,21 @@ function respond<T>(timing: Timing, value: T, error = new Error('the server said
         setTimeout(() => resolve(value), 0);
       });
     case 'delayed':
-      return new Promise((resolve) => {
-        setTimeout(() => resolve(value), DELAY);
-      });
+      return delayed(
+        new Promise((resolve) => {
+          setTimeout(() => resolve(value), DELAY);
+        }),
+      );
     case 'throws':
       throw error;
     case 'rejected':
       return Promise.reject(error);
     default:
-      return new Promise((_, reject) => {
-        setTimeout(() => reject(error), DELAY);
-      });
+      return delayed(
+        new Promise((_, reject) => {
+          setTimeout(() => reject(error), DELAY);
+        }),
+      );
   }
 }
 
@@ -48,6 +62,8 @@ async function afterResponse() {
   await new Promise((resolve) => {
     setTimeout(resolve, DELAY + 50);
   });
+  await Promise.allSettled(pending);
+  await flushPromises();
   await flushPromises();
 }
 
