@@ -28,6 +28,7 @@ describe('the published artifact', () => {
       'defaultTranslateNamespace',
       'dialogSizes',
       'isDialogSize',
+      'isTitleBarAction',
       'modal',
       'resolveDialogSize',
       'setDfModalDefaults',
