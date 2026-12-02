@@ -158,6 +158,8 @@ const openedFrom = new Map<symbol, HTMLElement[]>();
 const focusedWhenCovered = new Map<symbol, HTMLElement[]>();
 // the elements to focus once the dialog shown again is on screen
 let refocus: HTMLElement[] | undefined;
+// whether a dialog shown by this component had the close button when none of its actions was running
+const closeButtonWhenIdle = new Map<symbol, boolean>();
 
 function restoreCoveredFocus() {
   if (refocus && focusWithin(dialogRef.value?.contentEl, refocus)) refocus = undefined;
@@ -191,6 +193,7 @@ watch(
         returnFocus(openedFrom.get(hidden) ?? [], content);
         openedFrom.delete(hidden);
         focusedWhenCovered.delete(hidden);
+        closeButtonWhenIdle.delete(hidden);
       }
     }
     if (shown) {
@@ -264,11 +267,13 @@ const rejectAction = computed(() =>
   props.actions.find((action) => renderOptions(action).defaultReject && isReachable(action)),
 );
 
-// kept, disabled, while an action runs
-const showsCloseButton = ref(false);
+// kept, disabled, while an action runs: the dialog on screen keeps the close button it had before the run
 watchEffect(() => {
-  if (!busy.value) showsCloseButton.value = rejectAction.value !== undefined;
+  if (isShown.value && !busy.value) closeButtonWhenIdle.set(sym.value, rejectAction.value !== undefined);
 });
+const showsCloseButton = computed(() =>
+  busy.value ? (closeButtonWhenIdle.get(sym.value) ?? false) : rejectAction.value !== undefined,
+);
 
 function onClose(e: MouseEvent) {
   if (rejectAction.value) run(rejectAction.value, e);

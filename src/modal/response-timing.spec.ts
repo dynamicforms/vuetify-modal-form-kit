@@ -151,6 +151,34 @@ describe('dialog actions answered by the application', () => {
     await flushPromises();
   }
 
+  it('while an action runs, its dialog keeps its own close button after a dialog it opened has closed', async () => {
+    let release: () => void = () => {};
+    const save = new Action({ value: { label: 'Save' } });
+    save.registerAction(
+      new Form.ExecuteAction(async () => {
+        await modal.yesNo('Overwrite', 'Overwrite the record?');
+        await new Promise<void>((resolve) => (release = resolve));
+      }),
+    );
+    const dialog = modal.message('Save', 'Store the record?', { actions: { save } });
+    const state = track(dialog);
+    await flushPromises();
+    const closeButtons = () => view.findAll('button.action').filter((b) => b.text() === '');
+    expect(closeButtons()).toHaveLength(0);
+
+    await button(view, 'Save').trigger('click');
+    await afterResponse();
+    expect(closeButtons()).toHaveLength(1);
+    await button(view, 'Yes').trigger('click');
+    await afterResponse();
+    expect(save.busy).toBe(true);
+    expect(closeButtons()).toHaveLength(0);
+
+    release();
+    await afterResponse();
+    expect(state.result).toBe('save');
+  });
+
   describe.each(timings)('answered %s', (timing) => {
     const fails = failing.includes(timing);
 
