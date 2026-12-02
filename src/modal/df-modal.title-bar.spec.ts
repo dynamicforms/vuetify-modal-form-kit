@@ -499,3 +499,42 @@ describe('title bar actions of a <df-modal> bound with v-model', () => {
     });
   });
 });
+
+describe('how the title bar draws its actions', () => {
+  let wrapper: Wrapper | undefined;
+
+  afterEach(async () => {
+    wrapper?.unmount();
+    wrapper = undefined;
+    await flushPromises();
+    checkUnhandled();
+  });
+
+  async function mountWith(actions: Form.Action[]) {
+    const Host = defineComponent({
+      components: { DfModal },
+      setup: () => ({ actions }),
+      template: '<df-modal :model-value="true" :actions="actions"><template #body>Report</template></df-modal>',
+    });
+    wrapper = mount(Host, { attachTo: document.body, global: { stubs, plugins: [createVuetify()] } });
+    await flushPromises();
+    return wrapper;
+  }
+
+  it('hides a hidden action as <df-actions> does, and keeps the place of an invisible one', async () => {
+    const minimise = minimiseAction(() => undefined);
+    minimise.visibility = 'hidden';
+    const view = await mountWith([minimise, cancelAction()]);
+    expect(titleButton(view, 'Minimise').classes()).toContain('d-none');
+
+    minimise.visibility = 'invisible';
+    await flushPromises();
+    expect(titleButton(view, 'Minimise').classes()).not.toContain('d-none');
+    expect(titleButton(view, 'Minimise').attributes('style')).toContain('visibility: hidden');
+
+    minimise.visibility = 'full';
+    await flushPromises();
+    expect(titleButton(view, 'Minimise').classes()).not.toContain('d-none');
+    expect(titleButton(view, 'Minimise').attributes('style') ?? '').not.toContain('visibility');
+  });
+});

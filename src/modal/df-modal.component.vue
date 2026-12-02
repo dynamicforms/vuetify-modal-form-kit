@@ -34,6 +34,7 @@
               :key="index"
               icon
               variant="text"
+              :class="{ 'd-none': action.visibility === 'hidden' }"
               :style="action.visibility === 'invisible' ? 'visibility: hidden' : undefined"
               :aria-label="options.accessibleLabel"
               :title="options.accessibleLabel"
@@ -276,7 +277,7 @@ onBeforeMount(() => watch(() => props.actions, lockActions, { immediate: true, f
 const busy = computed(() => props.actions.some((action) => action.busy));
 
 // the actions the title bar draws before the close button, as icon buttons named by their label; a suppressed one is
-// not drawn
+// not drawn, a hidden one is `d-none` and an invisible one keeps its place, as in <df-actions>
 const titleBarButtons = computed(() =>
   props.actions
     .filter((action) => isTitleBarAction(action) && action.visibility !== 'suppress')

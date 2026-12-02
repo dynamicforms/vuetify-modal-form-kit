@@ -79,6 +79,8 @@ icon button before the [close button](#the-close-button):
 
 - The button shows the action's `icon`. Its `label` is the button's `aria-label` and `title`, and its
   `passthroughAttrs` are bound to the button.
+- The action's `visibility` applies as in `<df-actions>`: `'suppress'` draws no button, `'hidden'` hides it (`d-none`)
+  and `'invisible'` keeps its place empty.
 - A click runs the action's `execute()`, as a click on a `<df-actions>` button does. In a dialog of the
   [`modal` service](./modal-service), the action settles the dialog with its name.
 - The button is disabled while the action is not [reachable](#keyboard-shortcuts): while another action of the
