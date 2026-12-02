@@ -7,8 +7,9 @@ dialog with its own result, in a dialog opened from code and in a `<df-modal>` d
 
 ## Behaviour
 
-- **Clicking Minimise** - runs its handler; the dialog settles with `minimise`. While the handler runs, Cancel, Export
-  and the close button are disabled.
+- **Clicking Minimise** - runs its handler, which answers as **Minimise answers** states; the dialog settles with
+  `minimise`. While the handler runs, Cancel, Export and the close button are disabled. When it fails, the dialog
+  stays open with its buttons enabled and the error is shown below the example.
 - **Long title** - the title is clipped before the title bar buttons.
 - **While Export runs** - Minimise is disabled.
 - **The close button and Esc** - run Cancel, the `defaultReject` action. Enter runs Export, the `defaultConfirm`

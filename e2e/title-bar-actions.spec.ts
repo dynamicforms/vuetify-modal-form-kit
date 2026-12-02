@@ -3,7 +3,15 @@ import { type Locator, type Page } from '@playwright/test';
 import { openDialog, openPage, titleCloseButton } from './helpers';
 import { expect, test } from './test';
 
-const result = (page: Page) => page.locator('.demo-container .v-alert').last();
+const result = (page: Page) => page.locator('.demo-container .v-alert').filter({ hasText: 'Last result' });
+const failure = (page: Page) => page.locator('.demo-container .minimise-failure');
+
+const answers = [
+  { label: 'at once', fails: false },
+  { label: 'on the next task', fails: false },
+  { label: 'after 500 ms', fails: false },
+  { label: 'with an error', fails: true },
+];
 
 function minimiseButton(page: Page): Locator {
   return openDialog(page).locator('.v-card-title').getByRole('button', { name: 'Minimise' });
@@ -56,6 +64,32 @@ for (const variant of [
       await expect(openDialog(page)).toHaveCount(0);
       await expect(result(page)).toContainText(`export${variant.suffix}`);
     });
+
+    for (const { label, fails } of answers) {
+      test(`Minimise answered ${label}: the dialog closes with its result, or stays open on failure`, async ({
+        page,
+      }) => {
+        await page.getByRole('radio', { name: label }).check();
+        await open(page);
+        await minimiseButton(page).click();
+
+        if (fails) {
+          await expect(failure(page)).toContainText('The server could not move the export to the background');
+          await expect(openDialog(page)).toBeVisible();
+          await expect(minimiseButton(page)).toBeEnabled();
+          await expect(actionsRow(page).getByRole('button', { name: 'Cancel' })).toBeEnabled();
+          await expect(actionsRow(page).getByRole('button', { name: 'Export' })).toBeEnabled();
+          await expect(titleCloseButton(page)).toBeEnabled();
+          await page.keyboard.press('Escape');
+          await expect(openDialog(page)).toHaveCount(0);
+          await expect(result(page)).toContainText(`cancel${variant.suffix}`);
+        } else {
+          await expect(openDialog(page)).toHaveCount(0);
+          await expect(result(page)).toContainText(`minimise${variant.suffix}`);
+          await expect(failure(page)).toHaveCount(0);
+        }
+      });
+    }
 
     test('a long title ends before the title bar buttons, and the title bar keeps its height', async ({ page }) => {
       await open(page);
