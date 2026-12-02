@@ -634,6 +634,32 @@ describe('DfModal', () => {
       await flushPromises();
     });
 
+    it('lets a dialog opened above one whose action runs execute an action the two share', async () => {
+      let release: () => void = () => {};
+      const save = new Action({ value: { label: 'Save' } });
+      save.registerAction(new ExecuteAction(() => new Promise<void>((resolve) => (release = resolve))));
+      const cancel = actionWithSpy({ label: 'Cancel', defaultReject: true });
+      const below = mountModal({ modelValue: true, actions: [save, cancel.action] });
+      save.execute();
+      await nextTick();
+      expect(cancel.action.executable).toBe(false);
+
+      const yes = new Action({ value: { label: 'Yes', defaultConfirm: true } });
+      const above = mountModal({ modelValue: true, actions: [yes, cancel.action] });
+      await nextTick();
+      expect(cancel.action.executable).toBe(true);
+      press('Escape');
+      expect(cancel.spy).toHaveBeenCalledTimes(1);
+
+      above.unmount();
+      await nextTick();
+      expect(cancel.action.executable).toBe(false);
+      release();
+      await flushPromises();
+      expect(cancel.action.executable).toBe(true);
+      below.unmount();
+    });
+
     it('routes a failing handler to the app error handler instead of leaving a rejection unhandled', async () => {
       const failure = new Error('handler blew up');
       const action = new Action({ value: { label: 'Save', defaultConfirm: true } });

@@ -217,10 +217,11 @@ function run(action: Form.Action, e: Event) {
   });
 }
 
-// while an action of the dialog runs, its other actions are not executable: the dialog settles with that run's answer
+// while an action of the dialog on screen runs, its other actions are not executable: the dialog settles with that
+// run's answer. A covered or closed dialog locks nothing, so a dialog above it can run an action the two share.
 class BusyLock extends Form.ExecuteAction {
   canExecute(action: Form.FieldBase) {
-    return !props.actions.some((other) => other !== action && other.busy);
+    return !isShown.value || !props.actions.some((other) => other !== action && other.busy);
   }
 }
 const busyLocks = new Map<Form.Action, BusyLock>();
