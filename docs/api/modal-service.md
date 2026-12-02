@@ -251,9 +251,9 @@ call `supr` for the dialog to settle.
 ### Title bar actions
 
 An action whose value states `titleBar: true` is drawn as an icon button in the dialog's title bar, before the close
-button, and not in the actions row. Its `icon` is drawn and its `label` is the button's `aria-label` and `title`. It
-settles the dialog with its name like any other action, and is out of reach while another action of the dialog runs.
-The close button and Escape still run the `defaultReject` action.
+button, and not in the actions row. Its `icon` is drawn and its `label` is the button's `aria-label` and `title`,
+whatever `showIcon` and `showLabel` state. It settles the dialog with its name like any other action, and is out of
+reach while another action of the dialog runs. The close button and Escape still run the `defaultReject` action.
 A title bar action does not count as one of the caller's actions for the [default actions](#default-actions): a
 dialog given only title bar actions gets the `close` (or `yes` / `no`) action besides them:
 

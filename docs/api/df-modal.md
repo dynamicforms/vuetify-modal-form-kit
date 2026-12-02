@@ -77,8 +77,8 @@ used without `app.use(DynamicFormsModalFormKit)` reads the defaults as well.
 An action of the `actions` prop whose value states `titleBar: true` is drawn by `df-modal` in the title bar, as an
 icon button before the [close button](#the-close-button):
 
-- The button shows the action's `icon`. Its `label` is the button's `aria-label` and `title`, and its
-  `passthroughAttrs` are bound to the button.
+- The button shows the action's `icon`, also where `showIcon` is false. Its `label` is the button's `aria-label` and
+  `title`, also where `showLabel` is false, and its `passthroughAttrs` are bound to the button.
 - The action's `visibility` applies as in `<df-actions>`: `'suppress'` draws no button, `'hidden'` hides it (`d-none`)
   and `'invisible'` keeps its place empty.
 - A click runs the action's `execute()`, as a click on a `<df-actions>` button does. In a dialog of the

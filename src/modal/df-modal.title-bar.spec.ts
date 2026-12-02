@@ -82,7 +82,7 @@ const stubs = {
   VCardText: { template: '<div><slot /></div>' },
   VCardActions: { template: '<div class="actions-row"><slot /></div>' },
   VSheet: { template: '<div><slot /></div>' },
-  VIcon: { template: '<i />' },
+  VIcon: { props: ['icon'], template: '<i :data-icon="icon" />' },
   VBtn: {
     props: ['disabled', 'loading'],
     template: '<button class="action" :disabled="disabled" :data-loading="String(!!loading)"><slot /></button>',
@@ -536,5 +536,22 @@ describe('how the title bar draws its actions', () => {
     await flushPromises();
     expect(titleButton(view, 'Minimise').classes()).not.toContain('d-none');
     expect(titleButton(view, 'Minimise').attributes('style') ?? '').not.toContain('visibility');
+  });
+
+  it("shows the action's icon also where its value hides the icon, at any breakpoint", async () => {
+    const minimise = new Action({
+      value: { label: 'Minimise', icon: 'mdi-window-minimize', showIcon: false, titleBar: true },
+    });
+    const view = await mountWith([minimise]);
+    expect(titleButton(view, 'Minimise').find('i').attributes('data-icon')).toBe('mdi-window-minimize');
+
+    minimise.value = {
+      label: 'Minimise',
+      icon: 'mdi-window-minimize',
+      titleBar: true,
+      ...Object.fromEntries(['xs', 'sm', 'md', 'lg', 'xl'].map((name) => [name, { showIcon: false }])),
+    };
+    await flushPromises();
+    expect(titleButton(view, 'Minimise').find('i').attributes('data-icon')).toBe('mdi-window-minimize');
   });
 });

@@ -69,7 +69,7 @@
 <script setup lang="ts">
 import * as Form from '@dynamicforms/vue-forms';
 import { DfInputHint, MessagesWidget, useShownErrors } from '@dynamicforms/vuetify-inputs';
-import { getRenderOptionsForBreakpoint, useBreakpoint } from '@dynamicforms/vuetify-inputs';
+import { getRenderOptionsForBreakpoint, responsiveBreakpoints, useBreakpoint } from '@dynamicforms/vuetify-inputs';
 import {
   computed,
   getCurrentInstance,
@@ -276,12 +276,22 @@ onBeforeMount(() => watch(() => props.actions, lockActions, { immediate: true, f
 
 const busy = computed(() => props.actions.some((action) => action.busy));
 
+// an icon button shows the icon also where the action's value hides it, at any breakpoint, as it is named by the label
+// whatever `showLabel` states
+function titleBarOptions(action: Form.Action) {
+  const value: Record<string, any> = { ...(action.value ?? {}), showIcon: true };
+  responsiveBreakpoints.forEach((name) => {
+    if (value[name]) value[name] = { ...value[name], showIcon: true };
+  });
+  return getRenderOptionsForBreakpoint(value, breakpoint.value);
+}
+
 // the actions the title bar draws before the close button, as icon buttons named by their label; a suppressed one is
 // not drawn, a hidden one is `d-none` and an invisible one keeps its place, as in <df-actions>
 const titleBarButtons = computed(() =>
   props.actions
     .filter((action) => isTitleBarAction(action) && action.visibility !== 'suppress')
-    .map((action) => ({ action, options: renderOptions(action) })),
+    .map((action) => ({ action, options: titleBarOptions(action) })),
 );
 
 // the action Escape and the header's close button run
