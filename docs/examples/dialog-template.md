@@ -60,8 +60,9 @@ const actions = [cancelAction, loginAction];
 </script>
 ```
 
-`:actions="actions"` on `<df-modal>` drives only the [keyboard shortcuts](#keyboard-shortcuts); `<df-modal>` renders
-nothing from it. The buttons are rendered by `<df-actions>` in the `#actions` slot.
+`:actions="actions"` on `<df-modal>` drives the [keyboard shortcuts](#keyboard-shortcuts) and the close button;
+`<df-modal>` draws only its [title bar actions](/api/df-modal#title-bar-actions) from it. The other buttons are
+rendered by `<df-actions>` in the `#actions` slot.
 
 ## Keep actions consistent - always render them through `<df-actions>`
 

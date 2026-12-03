@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.4] - 2026-12-02
+
+### Added
+
+- Title bar actions: an action whose value states `titleBar: true` is drawn as an icon button in the dialog's title
+  bar, before the close button, and not in the actions row. It runs like any other action of the dialog; the close
+  button and Escape still run the `defaultReject` action, and a title bar action that is the `defaultReject` one
+  replaces the close button. A dialog of the `modal` service given only title bar actions gets its default actions.
+  `isTitleBarAction(action)` reads the flag.
+
+### Fixed
+
+- The close button in the title bar is named: its `aria-label` and `title` are the library's translation of `Close`.
+- A long dialog title is clipped before the title bar buttons instead of running under them.
+
 ## [0.12.3] - 2026-12-02
 
 ### Fixed

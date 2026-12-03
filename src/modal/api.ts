@@ -2,6 +2,7 @@ import * as Form from '@dynamicforms/vue-forms';
 import { Action, type RenderContent, RenderableValue, type SimpleComponentDef } from '@dynamicforms/vuetify-inputs';
 import { type Component, computed, inject, type InjectionKey, nextTick, type Ref, ref, shallowReactive } from 'vue';
 
+import { isTitleBarAction } from './df-modal.types';
 import { dialogAction } from './dialog-actions';
 import { defaultDialogSize, type DialogSize, type DialogSizeName, resolveDialogSize } from './dialog-size';
 import dialogTracker from './top-modal-tracker';
@@ -292,10 +293,10 @@ class ModalAPI {
     return this.message(title, <SimpleComponentDef>{ componentName, componentProps: props }, modalOptions);
   }
 
-  // true when options hold an action at 'full' visibility (read once, as the dialog opens); the dialog then adds no
-  // default actions
+  // true when options hold an action of the actions row at 'full' visibility (read once, as the dialog opens); the
+  // dialog then adds no default actions. A title bar action is not counted: Escape and the close button do not run it.
   private hasOwnAction(options?: ModalOptions): boolean {
-    const drawn = (action: Form.Action) => action.visibility === 'full';
+    const drawn = (action: Form.Action) => action.visibility === 'full' && !isTitleBarAction(action);
     if (Object.values(options?.actions ?? {}).some(drawn)) return true;
     return Object.keys(options?.form?.fields ?? []).some((fieldName) => {
       const field = options?.form?.field(fieldName);

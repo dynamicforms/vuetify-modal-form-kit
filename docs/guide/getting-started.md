@@ -107,7 +107,8 @@ form.simple(2)
 ## Translating the library's strings
 
 The library has three strings, the labels of the [default actions](/api/modal-service#default-actions) of
-`modal.message()` and `modal.yesNo()`:
+`modal.message()` and `modal.yesNo()`. `Close` is also the accessible name of the
+[close button](/api/df-modal#the-close-button) in the title bar:
 
 | Key | English default |
 | --- | --- |

@@ -28,7 +28,7 @@ slots.
 | `title` | `RenderableValue` | — | Dialog title. Accepts plain text, Markdown (`MdString`), HTML (`HtmlString`), or a custom component. The `title` slot replaces its rendering. |
 | `color` | `string` | — | Title bar background colour. Falls back to the global default set through [`setDfModalDefaults`](#global-defaults) where unset. |
 | `icon` | `string` | — | Icon shown next to the title. |
-| `actions` | `Form.Action[]` | `[]` | The actions the [keyboard shortcuts](#keyboard-shortcuts) and the close button reach. It renders nothing; render the same array through `<df-actions>` in the `actions` slot. |
+| `actions` | `Form.Action[]` | `[]` | The actions the [keyboard shortcuts](#keyboard-shortcuts) and the close button reach. `df-modal` draws the [title bar actions](#title-bar-actions) among them; render the others through `<df-actions>` in the `actions` slot. |
 
 ## Emits
 
@@ -43,7 +43,7 @@ slots.
 | `title` | — | Overrides the default title rendering (a `MessagesWidget` fed from the `title` prop). |
 | `body` | `{ formControl }` | The dialog's content. |
 | `errors` | `{ errors, formControl }` | Below the body. `errors` are the errors of `formControl` itself, such as a group validator's or those a submit handler wrote to it; the errors of its members are not included. They are filtered by vuetify-inputs' `useShownErrors()`: an error of origin `'server'` always, any other once the form is `touched`. By default a `<df-input-hint>` draws them; nothing is drawn where there are none. |
-| `actions` | — | The dialog's buttons. Render the `actions` prop's array here through `<df-actions>` rather than with `v-btn`s, so a click and a keystroke reach the same action - see [Template Dialog → Keep actions consistent](/examples/dialog-template#keep-actions-consistent-always-render-them-through-df-actions), and [`@dynamicforms/vuetify-inputs`](:vuetify-inputs:) for the `Action` / `df-actions` API. |
+| `actions` | — | The dialog's buttons. Render the `actions` prop's array, without its [title bar actions](#title-bar-actions), here through `<df-actions>` rather than with `v-btn`s, so a click and a keystroke reach the same action - see [Template Dialog → Keep actions consistent](/examples/dialog-template#keep-actions-consistent-always-render-them-through-df-actions), and [`@dynamicforms/vuetify-inputs`](:vuetify-inputs:) for the `Action` / `df-actions` API. |
 
 Dialogs share one stack, and a `df-modal` is shown only while its entry is on top, so of several open
 `<df-modal>`s one is on screen. A template dialog's entry is pushed when `model-value` goes true and removed when it
@@ -72,10 +72,65 @@ The defaults are reactive: a later call changes every open and future dialog tha
 [Getting Started](/guide/getting-started)). `setDfModalDefaults` does not depend on `install()`: a `<df-modal>`
 used without `app.use(DynamicFormsModalFormKit)` reads the defaults as well.
 
+## Title bar actions
+
+An action of the `actions` prop whose value states `titleBar: true` is drawn by `df-modal` in the title bar, as an
+icon button before the [close button](#the-close-button):
+
+- The button shows the action's `icon`, also where `showIcon` is false. Its `label` is the button's `aria-label` and
+  `title`, also where `showLabel` is false, and its `passthroughAttrs` are bound to the button.
+- The action's `visibility` applies as in `<df-actions>`: `'suppress'` draws no button, `'hidden'` hides it (`d-none`)
+  and `'invisible'` keeps its place empty.
+- A click runs the action's `execute()`, as a click on a `<df-actions>` button does. In a dialog of the
+  [`modal` service](./modal-service), the action settles the dialog with its name.
+- The button is disabled while the action is not [reachable](#keyboard-shortcuts): while another action of the
+  dialog runs, and while the action itself runs.
+- Enter and Escape do not run a title bar action unless it also states `defaultConfirm` or `defaultReject`. A title bar
+  action that states `defaultReject` is the dialog's [close button](#the-close-button): the dialog draws its own button
+  for it, with its icon, and no `x`.
+- A long title is clipped before the buttons. The buttons do not make the title bar taller.
+- `titleBar` is a flag of the whole action, like `defaultConfirm`: a breakpoint's `titleBar` is not read. The package
+  adds it to the `ActionRenderOptions` type of `@dynamicforms/vuetify-inputs`; `isTitleBarAction(action)` reads it.
+
+A title bar action is an ordinary action of the dialog, not its reject action: the close button and Escape still run
+the `defaultReject` action. Use it for a button that closes the dialog with a result of its own, e.g. a Minimise
+button that leaves a long operation running and hides its dialog:
+
+```typescript
+import { ExecuteAction } from '@dynamicforms/vue-forms';
+import { Action } from '@dynamicforms/vuetify-inputs';
+import { isTitleBarAction } from '@dynamicforms/vuetify-modal-form-kit';
+
+const minimise = new Action({
+  value: { name: 'minimise', label: 'Minimise', icon: 'mdi-window-minimize', titleBar: true },
+});
+const cancel = new Action({ value: { name: 'cancel', label: 'Cancel', defaultReject: true } });
+const actions = [minimise, cancel];
+const rowActions = actions.filter((action) => !isTitleBarAction(action));
+minimise.registerAction(new ExecuteAction(() => { isOpen.value = false; }));
+cancel.registerAction(new ExecuteAction(() => { isOpen.value = false; }));
+```
+
+```vue
+<df-modal v-model="isOpen" :title="title" :actions="actions">
+  <template #body>...</template>
+  <template #actions>
+    <df-actions :actions="rowActions" class="d-flex justify-end" style="gap: 0.5em" />
+  </template>
+</df-modal>
+```
+
+`df-modal` does not draw the `actions` slot's content in the title bar, so the `<df-actions>` of a template dialog
+gets the actions without the title bar ones; otherwise the action has a second button in the actions row.
+[`<modal-view>`](./modal-view) leaves them out of its `<df-actions>` itself. The
+[Title bar actions](/examples/dialog-title-bar) example runs both.
+
 ## The close button
 
 The `x` in the title bar runs the action Escape runs: the `defaultReject` action of the `actions` prop that is
-[reachable](#keyboard-shortcuts). The dialog draws the `x` only while there is such an action. A dialog of the
+[reachable](#keyboard-shortcuts). The dialog draws the `x` only while there is such an action and it is not a
+[title bar action](#title-bar-actions). Its `aria-label` and `title` are the library's
+[translation](/guide/getting-started#translating-the-library-s-strings) of `Close`. A dialog of the
 `modal` service therefore settles from the `x` with that action's key - `'close'` from `modal.message()`, `'no'`
 from `modal.yesNo()`.
 
@@ -145,8 +200,9 @@ hold:
 | `canExecute()` | `true` for every `ExecuteAction` registered on the action. A `SubmitAction` returns `false` while its target is invalid or a validation is running. |
 
 `<df-actions>` disables a button while its action is not `executable`, and shows it `loading` while the action is
-busy. While an action of the `actions` prop is busy, the dialog takes its other actions and the close button out of
-reach, so it settles only with that action's answer.
+busy. While an action of the `actions` prop is busy, the dialog takes its other actions, its
+[title bar actions](#title-bar-actions) among them, and the close button out of reach, so it settles only with that
+action's answer.
 
 A handler that rejects is passed to `app.config.errorHandler`, with `'df-modal keyboard shortcut'` as the info
 string, or to `console.error` where the app has no handler; a document listener has no Vue error handling of its

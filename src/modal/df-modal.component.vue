@@ -14,27 +14,48 @@
   >
     <v-card>
       <v-card-title style="padding: 0">
-        <v-sheet
-          :color="resolvedColor"
-          class="d-flex align-center px-4 py-4"
-          :class="{ 'position-relative': showsCloseButton }"
-          :elevation="resolvedColor ? 4 : 0"
-        >
-          <v-icon v-if="icon" class="me-2" :icon="icon" />
-          <slot name="title">
-            <messages-widget :message="title ? [title] : []" />
-          </slot>
-          <v-btn
-            v-if="showsCloseButton"
-            icon
-            variant="text"
-            class="position-absolute"
-            style="right: 0.25em"
-            :disabled="busy"
-            @click="(e: MouseEvent) => onClose(e)"
+        <v-sheet :color="resolvedColor" class="d-flex align-center px-4 py-4" :elevation="resolvedColor ? 4 : 0">
+          <!-- clips a long title before the buttons -->
+          <div class="df-modal-title-content d-flex align-center flex-grow-1" style="min-width: 0; overflow: hidden">
+            <v-icon v-if="icon" class="me-2" :icon="icon" />
+            <slot name="title">
+              <messages-widget :message="title ? [title] : []" />
+            </slot>
+          </div>
+          <!-- no height: the buttons do not make the title bar taller; they end 0.25em from its right edge -->
+          <div
+            v-if="titleBarButtons.length || showsCloseButton"
+            class="df-modal-title-actions d-flex align-center ms-2"
+            style="flex: none; height: 0; margin-inline-end: calc(0.25em - 16px)"
           >
-            <v-icon icon="$close" />
-          </v-btn>
+            <v-btn
+              v-for="({ action, options }, index) in titleBarButtons"
+              :key="index"
+              icon
+              variant="text"
+              :class="{ 'd-none': action.visibility === 'hidden' }"
+              :style="action.visibility === 'invisible' ? 'visibility: hidden' : undefined"
+              :aria-label="options.accessibleLabel"
+              :title="options.accessibleLabel"
+              :disabled="!isReachable(action)"
+              :loading="action.busy"
+              v-bind="options.passthroughAttrs"
+              @click="(e: MouseEvent) => run(action, e)"
+            >
+              <v-icon v-if="options.icon" :icon="options.icon" />
+            </v-btn>
+            <v-btn
+              v-if="showsCloseButton"
+              icon
+              variant="text"
+              :aria-label="translate('Close')"
+              :title="translate('Close')"
+              :disabled="busy"
+              @click="(e: MouseEvent) => onClose(e)"
+            >
+              <v-icon icon="$close" />
+            </v-btn>
+          </div>
         </v-sheet>
       </v-card-title>
       <v-card-text>
@@ -55,7 +76,7 @@
 <script setup lang="ts">
 import * as Form from '@dynamicforms/vue-forms';
 import { DfInputHint, MessagesWidget, useShownErrors } from '@dynamicforms/vuetify-inputs';
-import { getRenderOptionsForBreakpoint, useBreakpoint } from '@dynamicforms/vuetify-inputs';
+import { getRenderOptionsForBreakpoint, responsiveBreakpoints, useBreakpoint } from '@dynamicforms/vuetify-inputs';
 import {
   computed,
   getCurrentInstance,
@@ -69,11 +90,12 @@ import {
 } from 'vue';
 import { useDisplay } from 'vuetify';
 
-import { DfModalProps, DfModalSlots } from './df-modal.types';
+import { DfModalProps, DfModalSlots, isTitleBarAction } from './df-modal.types';
 import { focusedElement, focusWithin, holdPointerTracking, interactionElements, returnFocus } from './dialog-focus';
 import { defaultDialogSize, resolveDialogSize } from './dialog-size';
 import modalDefaults from './modal-defaults';
 import dialogTracker from './top-modal-tracker';
+import { translate } from './translations';
 
 const props = withDefaults(defineProps<DfModalProps>(), {
   modelValue: false,
@@ -262,17 +284,38 @@ onBeforeMount(() => watch(() => props.actions, lockActions, { immediate: true, f
 
 const busy = computed(() => props.actions.some((action) => action.busy));
 
+// an icon button shows the icon also where the action's value hides it, at any breakpoint, as it is named by the label
+// whatever `showLabel` states
+function titleBarOptions(action: Form.Action) {
+  const value: Record<string, any> = { ...(action.value ?? {}), showIcon: true };
+  responsiveBreakpoints.forEach((name) => {
+    if (value[name]) value[name] = { ...value[name], showIcon: true };
+  });
+  return getRenderOptionsForBreakpoint(value, breakpoint.value);
+}
+
+// the actions the title bar draws before the close button, as icon buttons named by their label; a suppressed one is
+// not drawn, a hidden one is `d-none` and an invisible one keeps its place, as in <df-actions>
+const titleBarButtons = computed(() =>
+  props.actions
+    .filter((action) => isTitleBarAction(action) && action.visibility !== 'suppress')
+    .map((action) => ({ action, options: titleBarOptions(action) })),
+);
+
 // the action Escape and the header's close button run
 const rejectAction = computed(() =>
   props.actions.find((action) => renderOptions(action).defaultReject && isReachable(action)),
 );
 
+// a reject action drawn in the title bar is its own button there: the dialog draws no close button for it
+const hasCloseButton = computed(() => rejectAction.value !== undefined && !isTitleBarAction(rejectAction.value));
+
 // kept, disabled, while an action runs: the dialog on screen keeps the close button it had before the run
 watchEffect(() => {
-  if (isShown.value && !busy.value) closeButtonWhenIdle.set(sym.value, rejectAction.value !== undefined);
+  if (isShown.value && !busy.value) closeButtonWhenIdle.set(sym.value, hasCloseButton.value);
 });
 const showsCloseButton = computed(() =>
-  busy.value ? (closeButtonWhenIdle.get(sym.value) ?? false) : rejectAction.value !== undefined,
+  busy.value ? (closeButtonWhenIdle.get(sym.value) ?? false) : hasCloseButton.value,
 );
 
 function onClose(e: MouseEvent) {

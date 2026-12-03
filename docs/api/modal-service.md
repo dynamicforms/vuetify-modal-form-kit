@@ -206,10 +206,10 @@ await modal.message('Subscribe', 'Enter your email address:', { form });   // re
 `action.execute()` called from code settles the dialog as a click on its button does.
 
 The dialog adds its [default actions](#default-actions) - `close`, or `yes` / `no` - when none of the caller's actions
-has visibility `'full'`. `<df-actions>` does not draw an action at `'suppress'` and hides one at `'hidden'` (`d-none`)
-or `'invisible'` (`invisible`), and the keyboard reaches only `'full'`, so without the default actions such a dialog
-could not be closed. The visibility is read when the dialog opens: changing it later does not add or remove the default
-actions.
+outside the [title bar](#title-bar-actions) has visibility `'full'`. `<df-actions>` does not draw an action at
+`'suppress'` and hides one at `'hidden'` (`d-none`) or `'invisible'` (`invisible`), and the keyboard reaches only
+`'full'`, so without the default actions such a dialog could not be closed. The visibility is read when the dialog
+opens: changing it later does not add or remove the default actions.
 
 `await action.execute()` returns what the action's `ExecuteAction` chain returned; a dialog does not change it:
 
@@ -247,6 +247,32 @@ over it while an `async` executor runs does not keep it open: the dialog leaves 
 stays on screen. If the dialog was closed with `.close(value)` before the executor returned, the executor's result does
 not settle it again, and `.payload` stays `undefined`. An `ExecuteAction` registered after the dialog opens has to
 call `supr` for the dialog to settle.
+
+### Title bar actions
+
+An action whose value states `titleBar: true` is drawn as an icon button in the dialog's title bar, before the close
+button, and not in the actions row. Its `icon` is drawn and its `label` is the button's `aria-label` and `title`,
+whatever `showIcon` and `showLabel` state. It settles the dialog with its name like any other action, and is out of
+reach while another action of the dialog runs. The close button and Escape still run the `defaultReject` action.
+A title bar action does not count as one of the caller's actions for the [default actions](#default-actions): a
+dialog given only title bar actions gets the `close` (or `yes` / `no`) action besides them:
+
+```typescript
+import { modal } from '@dynamicforms/vuetify-modal-form-kit';
+import { Action } from '@dynamicforms/vuetify-inputs';
+
+const minimise = new Action({
+  value: { name: 'minimise', label: 'Minimise', icon: 'mdi-window-minimize', titleBar: true },
+});
+
+const answer = await modal.message('Export', 'The export runs on the server and takes a while.', {
+  actions: { minimise },
+});
+// 'minimise' from the title bar button, 'close' from the close button, Escape, Enter or the Close button
+```
+
+[`<df-modal>`](./df-modal#title-bar-actions) lists the rules, and the [Title bar actions](/examples/dialog-title-bar)
+example runs them.
 
 ### Default actions
 

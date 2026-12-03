@@ -80,12 +80,12 @@ test.describe('a form dialog saving to a server', () => {
         const notice = dialogTitled(page, 'Notice');
         await expect(notice).toBeVisible();
         if (fails) {
-          await notice.getByRole('button', { name: 'Close' }).click();
+          await notice.locator('.v-card-actions').getByRole('button', { name: 'Close' }).click();
           await expect(dialogTitled(page, 'Edit record')).toContainText('The server refused the record');
         } else {
           await expect(lastResult(page)).toHaveText('save: record 42, Ana Novak');
           await expect(notice).toBeVisible();
-          await notice.getByRole('button', { name: 'Close' }).click();
+          await notice.locator('.v-card-actions').getByRole('button', { name: 'Close' }).click();
           await expect(openDialog(page)).toHaveCount(0);
         }
       });
