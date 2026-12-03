@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.12.4] - 2026-12-02
+## [0.12.4] - 2026-12-03
 
 ### Added
 
@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   button and Escape still run the `defaultReject` action, and a title bar action that is the `defaultReject` one
   replaces the close button. A dialog of the `modal` service given only title bar actions gets its default actions.
   `isTitleBarAction(action)` reads the flag.
+
+### Changed
+
+- The package is published from GitHub Actions through trusted publishing. The npm package carries a provenance
+  statement linking it to this repository's workflow run and commit.
 
 ### Fixed
 
