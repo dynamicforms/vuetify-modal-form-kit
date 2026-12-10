@@ -8,6 +8,7 @@
     :title="currentModal.props.title"
     :color="currentModal.props.color"
     :icon="currentModal.props.icon"
+    :aria-label="currentModal.props.ariaLabel"
     :actions="actionsArray"
   >
     <template #body>

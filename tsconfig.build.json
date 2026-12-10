@@ -9,7 +9,9 @@
   ],
   "compilerOptions": {
     "declaration": true,
-    "declarationMap": true,
+    // the declarations are rolled up into one index.d.ts, which ships without a map. The declaration map of a .vue
+    // file that vue-tsc writes with @vue/language-core 3.4 points at a source api-extractor fails the build reading.
+    "declarationMap": false,
     "sourceMap": true,
     // TS 5.x infers rootDir from the common source directory, TS 6.0 no longer does (TS5011).
     // Without it the declarations land in dist/src/ and api-extractor silently rolls up an empty module.

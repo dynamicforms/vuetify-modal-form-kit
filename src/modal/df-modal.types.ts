@@ -28,6 +28,11 @@ export interface DfModalProps {
   color?: string;
   icon?: string;
   /**
+   * The dialog's accessible name, for a dialog whose title is empty or does not name it. Where unset, the title names
+   * the dialog (`aria-labelledby`).
+   */
+  ariaLabel?: string;
+  /**
    * The actions the Enter (`defaultConfirm`) and Esc (`defaultReject`) shortcuts run, and the actions the title bar
    * draws (`titleBar`). The flags are read off the action's value, as `<df-actions>` reads them. The `actions` slot
    * renders the rest.

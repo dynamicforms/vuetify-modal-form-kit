@@ -28,6 +28,7 @@ slots.
 | `title` | `RenderableValue` | — | Dialog title. Accepts plain text, Markdown (`MdString`), HTML (`HtmlString`), or a custom component. The `title` slot replaces its rendering. |
 | `color` | `string` | — | Title bar background colour. Falls back to the global default set through [`setDfModalDefaults`](#global-defaults) where unset. |
 | `icon` | `string` | — | Icon shown next to the title. |
+| `ariaLabel` | `string` | — | The dialog's accessible name, in place of the title - see [Accessible name](#accessible-name). |
 | `actions` | `Form.Action[]` | `[]` | The actions the [keyboard shortcuts](#keyboard-shortcuts) and the close button reach. `df-modal` draws the [title bar actions](#title-bar-actions) among them; render the others through `<df-actions>` in the `actions` slot. |
 
 ## Emits
@@ -136,6 +137,17 @@ from `modal.yesNo()`.
 
 To give a dialog an `x`, give it a `defaultReject` action, e.g. `defaultDialogActions.close()`; the same action answers
 Escape. There is no prop for the `x`: the button and the keystroke are present or absent together.
+
+## Accessible name
+
+The element with `role="dialog"` is named by the title: its `aria-labelledby` points at the title bar's title, whose
+id is unique to the `df-modal`. The name is the text of the `title` prop, or of the `title` slot where it is given;
+the icon is not part of it. A `title` of plain text, Markdown or HTML whose text is blank names nothing, and the dialog
+has no `aria-labelledby`; a `title` that is a component is taken to render text.
+
+`ariaLabel` names the dialog instead: the dialog gets `aria-label` and no `aria-labelledby`. Set it for a dialog
+without a title, and for one whose title does not say what the dialog is for. A dialog of the
+[`modal` service](./modal-service) takes it from `ModalOptions.ariaLabel`.
 
 ## Focus
 

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.5] - 2026-12-10
+
+### Added
+
+- `ariaLabel`: a prop of `<df-modal>`, an option of `ModalOptions` and a property of a dialog's `props`, that names a
+  dialog without a title, or one whose title does not name it, through `aria-label`.
+
+### Fixed
+
+- A dialog with a title has an accessible name: its `role="dialog"` element points at the title through
+  `aria-labelledby`, with an id unique to the dialog. This holds for `<df-modal>` and for the dialogs of
+  `modal.message()`, `modal.yesNo()` and `modal.custom()`. The icon is not part of the name.
+
 ## [0.12.4] - 2026-12-03
 
 ### Added
