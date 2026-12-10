@@ -1,6 +1,6 @@
 import { HtmlString, RenderableValue } from '@dynamicforms/vuetify-inputs';
 import { flushPromises, mount } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, ref } from 'vue';
 import { createVuetify } from 'vuetify';
 import * as vuetifyComponents from 'vuetify/components';
 
@@ -125,6 +125,53 @@ describe('the accessible name of <df-modal>', () => {
     await wrapper.setProps({ title: new RenderableValue('Now named') });
     await flushPromises();
     expect(accessibleName(dialogs()[0])).toBe('Now named');
+
+    wrapper.unmount();
+  });
+
+  it('is ariaLabel only where it is not blank, the title otherwise', async () => {
+    const wrapper = mountModal({ title: new RenderableValue('Edit member'), ariaLabel: '   ' });
+    await flushPromises();
+
+    const [dialog] = dialogs();
+    expect(dialog.hasAttribute('aria-label')).toBe(false);
+    expect(accessibleName(dialog)).toBe('Edit member');
+
+    wrapper.unmount();
+  });
+
+  // a parent that passes the title slot only while `withSlot` is true
+  function mountWithTitleSlot(shown: boolean) {
+    const withSlot = ref(shown);
+    // one title object: a new one on every render would recompute the name whatever the slots
+    const title = new RenderableValue('');
+    const Parent = defineComponent({
+      setup: () => () =>
+        h(DfModal, { modelValue: true, title }, withSlot.value ? { title: () => h('span', 'Slotted title') } : {}),
+    });
+    return { wrapper: mount(Parent, { attachTo: host, global: { plugins } }), withSlot };
+  }
+
+  it('follows a title slot added after mount', async () => {
+    const { wrapper, withSlot } = mountWithTitleSlot(false);
+    await flushPromises();
+    expect(dialogs()[0].hasAttribute('aria-labelledby')).toBe(false);
+
+    withSlot.value = true;
+    await flushPromises();
+    expect(accessibleName(dialogs()[0])).toBe('Slotted title');
+
+    wrapper.unmount();
+  });
+
+  it('follows a title slot removed after mount', async () => {
+    const { wrapper, withSlot } = mountWithTitleSlot(true);
+    await flushPromises();
+    expect(accessibleName(dialogs()[0])).toBe('Slotted title');
+
+    withSlot.value = false;
+    await flushPromises();
+    expect(dialogs()[0].hasAttribute('aria-labelledby')).toBe(false);
 
     wrapper.unmount();
   });

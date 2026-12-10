@@ -7,8 +7,8 @@
     :max-width="width"
     :fullscreen="fullScreen"
     :eager="dialogTracker.has(sym)"
-    :aria-label="ariaLabel || undefined"
-    :aria-labelledby="ariaLabel || !hasTitle ? undefined : titleId"
+    :aria-label="labelText"
+    :aria-labelledby="labelText || !hasTitle() ? undefined : titleId"
     persistent
     @mousedown="onOverlayMousedown"
     @after-enter="onAfterEnter"
@@ -125,13 +125,16 @@ const size = computed(() => resolveDialogSize(props.size));
 const formErrors = useShownErrors(() => props.formControl);
 const slots = useSlots();
 const titleId = useId();
-// a component title is taken to render text; the other forms name the dialog where their text is not blank
-const hasTitle = computed(() => {
+// a component title is taken to render text; the other forms name the dialog where their text is not blank.
+// Called from the template, not a computed: `slots` is not reactive, and the render reads the slots it is given.
+function hasTitle() {
   if (slots.title) return true;
   if (!props.title) return false;
   const content = props.title.resolvedText;
   return props.title.kind === 'component' || renderContentText(content).trim() !== '';
-});
+}
+// a blank ariaLabel is unset: the title names the dialog
+const labelText = computed(() => (props.ariaLabel?.trim() ? props.ariaLabel : undefined));
 const resolvedColor = computed(() => props.color || modalDefaults.titleColor || undefined);
 
 const fullScreen = computed(() => {
