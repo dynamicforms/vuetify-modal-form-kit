@@ -7,6 +7,8 @@
     :max-width="width"
     :fullscreen="fullScreen"
     :eager="dialogTracker.has(sym)"
+    :aria-label="ariaLabel || undefined"
+    :aria-labelledby="ariaLabel || !hasTitle ? undefined : titleId"
     persistent
     @mousedown="onOverlayMousedown"
     @after-enter="onAfterEnter"
@@ -16,7 +18,12 @@
       <v-card-title style="padding: 0">
         <v-sheet :color="resolvedColor" class="d-flex align-center px-4 py-4" :elevation="resolvedColor ? 4 : 0">
           <!-- clips a long title before the buttons -->
-          <div class="df-modal-title-content d-flex align-center flex-grow-1" style="min-width: 0; overflow: hidden">
+          <!-- names the dialog: the icon is aria-hidden -->
+          <div
+            :id="titleId"
+            class="df-modal-title-content d-flex align-center flex-grow-1"
+            style="min-width: 0; overflow: hidden"
+          >
             <v-icon v-if="icon" class="me-2" :icon="icon" />
             <slot name="title">
               <messages-widget :message="title ? [title] : []" />
@@ -75,7 +82,7 @@
 
 <script setup lang="ts">
 import * as Form from '@dynamicforms/vue-forms';
-import { DfInputHint, MessagesWidget, useShownErrors } from '@dynamicforms/vuetify-inputs';
+import { DfInputHint, MessagesWidget, renderContentText, useShownErrors } from '@dynamicforms/vuetify-inputs';
 import { getRenderOptionsForBreakpoint, responsiveBreakpoints, useBreakpoint } from '@dynamicforms/vuetify-inputs';
 import {
   computed,
@@ -85,6 +92,8 @@ import {
   onMounted,
   onUnmounted,
   ref,
+  useId,
+  useSlots,
   watch,
   watchEffect,
 } from 'vue';
@@ -105,6 +114,7 @@ const props = withDefaults(defineProps<DfModalProps>(), {
   title: undefined,
   color: undefined,
   icon: undefined,
+  ariaLabel: undefined,
   actions: () => [],
 });
 const instance = getCurrentInstance();
@@ -113,6 +123,15 @@ const breakpoint = useBreakpoint();
 const size = computed(() => resolveDialogSize(props.size));
 // errors of the form itself, not of its members
 const formErrors = useShownErrors(() => props.formControl);
+const slots = useSlots();
+const titleId = useId();
+// a component title is taken to render text; the other forms name the dialog where their text is not blank
+const hasTitle = computed(() => {
+  if (slots.title) return true;
+  if (!props.title) return false;
+  const content = props.title.resolvedText;
+  return props.title.kind === 'component' || renderContentText(content).trim() !== '';
+});
 const resolvedColor = computed(() => props.color || modalDefaults.titleColor || undefined);
 
 const fullScreen = computed(() => {

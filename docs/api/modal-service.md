@@ -130,7 +130,7 @@ if ((await dialog) === 'save') {
 | `size` | `DialogSize` | `DialogSizeName`; a name of no size is `'default'` |
 | `form` | `Form.Group \| undefined` | the same |
 | `actions` | `FormActions` | the same |
-| `color`, `icon` | `string \| undefined` | the same |
+| `color`, `icon`, `ariaLabel` | `string \| undefined` | the same |
 | `components` | `Record<string \| symbol, any> \| undefined` | the same |
 
 `actions` holds the dialog's default actions (`close`, or `yes` / `no`) merged under `options.actions`. A write
@@ -170,6 +170,7 @@ Passed as the last argument to `message()` / `yesNo()` / `custom()`.
 | `size` | `DialogSizeName` | `'small'`, `'medium'`, `'large'` or `'x-large'`, or one of their shorter names - see [`DialogSize`](#dialogsize). Defaults to `'default'`. |
 | `color` | `string` | The `color` of the title bar's `v-sheet`. Where unset, the default set with [`setDfModalDefaults`](./df-modal#global-defaults). |
 | `icon` | `string` | Icon shown before the title. |
+| `ariaLabel` | `string` | The dialog's accessible name, for a dialog whose title is empty or does not name it, e.g. `modal.yesNo('', 'Delete the member?', { ariaLabel: 'Confirm delete' })`. Where unset, the title names the dialog - see [`<df-modal>` → Accessible name](./df-modal#accessible-name). |
 | `components` | `Record<string \| symbol, any>` | Components the dialog body resolves names against, before the `df-*` components of [`@dynamicforms/vuetify-inputs`](:vuetify-inputs:): the [generated layout](./modal-view#the-generated-layout) of `form`, `custom()`'s component and a `SimpleComponentDef` at the top of `message`. A component given here needs no global registration; a `df-*` name given here replaces that component in this dialog. |
 
 ### Which name settles the dialog

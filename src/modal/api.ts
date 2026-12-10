@@ -34,6 +34,11 @@ export interface ModalOptions {
   color?: string;
   icon?: string;
   /**
+   * The dialog's accessible name, for a dialog whose title is empty or does not name it. Where unset, the title names
+   * the dialog.
+   */
+  ariaLabel?: string;
+  /**
    * Components the dialog body resolves names against, before the `df-*` components `<modal-view>` supplies: the
    * layout generated from `form`, and the component `custom()` names or a `SimpleComponentDef` at the top of
    * `message` names. A component given here needs no global registration. A component nested in the children of a
@@ -73,6 +78,7 @@ export interface DialogProps {
   actions: FormActions;
   color: string | undefined;
   icon: string | undefined;
+  ariaLabel: string | undefined;
   components: Record<string | symbol, any> | undefined;
 }
 
@@ -84,6 +90,7 @@ interface DialogState {
   actions: FormActions;
   color: string | undefined;
   icon: string | undefined;
+  ariaLabel: string | undefined;
   components: Record<string | symbol, any> | undefined;
 }
 
@@ -180,6 +187,14 @@ export class DialogPropsImpl implements DialogProps {
 
   set icon(value: string | undefined) {
     this.state.icon = value;
+  }
+
+  get ariaLabel(): string | undefined {
+    return this.state.ariaLabel;
+  }
+
+  set ariaLabel(value: string | undefined) {
+    this.state.ariaLabel = value;
   }
 
   get components(): Record<string | symbol, any> | undefined {
@@ -394,6 +409,7 @@ class ModalAPI {
         actions: { ...defaultActions, ...(options?.actions ?? {}) },
         color: options?.color,
         icon: options?.icon,
+        ariaLabel: options?.ariaLabel,
         components: options?.components,
       },
       syncResolvers,
