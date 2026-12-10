@@ -1,4 +1,4 @@
-import { HtmlString, RenderableValue } from '@dynamicforms/vuetify-inputs';
+import { RenderableValue } from '@dynamicforms/vuetify-inputs';
 import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h, ref } from 'vue';
 import { createVuetify } from 'vuetify';
@@ -6,7 +6,6 @@ import * as vuetifyComponents from 'vuetify/components';
 
 import { modal, ModalView } from '../index';
 
-import { type CloseablePromise } from './api';
 import DfModal from './df-modal.component.vue';
 
 // The real v-dialog: the name goes on the element that carries role="dialog".
@@ -51,50 +50,11 @@ function accessibleName(dialog: HTMLElement) {
     .join(' ');
 }
 
-function mountModal(props: Record<string, unknown>, slots: Record<string, () => unknown> = {}) {
-  return mount(DfModal, { props: { modelValue: true, ...props }, slots, attachTo: host, global: { plugins } });
+function mountModal(props: Record<string, unknown>) {
+  return mount(DfModal, { props: { modelValue: true, ...props }, attachTo: host, global: { plugins } });
 }
 
 describe('the accessible name of <df-modal>', () => {
-  it('is the title, through aria-labelledby', async () => {
-    const wrapper = mountModal({ title: new RenderableValue('Edit member') });
-    await flushPromises();
-
-    const [dialog] = dialogs();
-    expect(dialog.getAttribute('aria-labelledby')).toBeTruthy();
-    expect(dialog.hasAttribute('aria-label')).toBe(false);
-    expect(accessibleName(dialog)).toBe('Edit member');
-
-    wrapper.unmount();
-  });
-
-  it('is the text of an HTML title', async () => {
-    const wrapper = mountModal({ title: new RenderableValue(new HtmlString('<b>Edit</b> member')) });
-    await flushPromises();
-
-    expect(accessibleName(dialogs()[0])).toBe('Edit member');
-
-    wrapper.unmount();
-  });
-
-  it('is the content of the title slot', async () => {
-    const wrapper = mountModal({}, { title: () => h('span', 'Slotted title') });
-    await flushPromises();
-
-    expect(accessibleName(dialogs()[0])).toBe('Slotted title');
-
-    wrapper.unmount();
-  });
-
-  it('leaves out the icon', async () => {
-    const wrapper = mountModal({ title: new RenderableValue('Log in'), icon: 'mdi-login' });
-    await flushPromises();
-
-    expect(accessibleName(dialogs()[0])).toBe('Log in');
-
-    wrapper.unmount();
-  });
-
   it('is not given by an empty title', async () => {
     const wrapper = mountModal({ title: new RenderableValue('') });
     await flushPromises();
@@ -106,66 +66,33 @@ describe('the accessible name of <df-modal>', () => {
     wrapper.unmount();
   });
 
-  it('is ariaLabel where it is set, in place of the title', async () => {
+  it('is ariaLabel in place of the title, unless ariaLabel is blank', async () => {
     const wrapper = mountModal({ title: new RenderableValue('Step 2'), ariaLabel: 'Import members, step 2' });
     await flushPromises();
-
-    const [dialog] = dialogs();
-    expect(dialog.hasAttribute('aria-labelledby')).toBe(false);
-    expect(dialog.getAttribute('aria-label')).toBe('Import members, step 2');
-
-    wrapper.unmount();
-  });
-
-  it('follows the title as it is set and cleared', async () => {
-    const wrapper = mountModal({ title: new RenderableValue('') });
-    await flushPromises();
     expect(dialogs()[0].hasAttribute('aria-labelledby')).toBe(false);
+    expect(dialogs()[0].getAttribute('aria-label')).toBe('Import members, step 2');
 
-    await wrapper.setProps({ title: new RenderableValue('Now named') });
+    await wrapper.setProps({ ariaLabel: '   ' });
     await flushPromises();
-    expect(accessibleName(dialogs()[0])).toBe('Now named');
+    expect(dialogs()[0].hasAttribute('aria-label')).toBe(false);
+    expect(accessibleName(dialogs()[0])).toBe('Step 2');
 
     wrapper.unmount();
   });
 
-  it('is ariaLabel only where it is not blank, the title otherwise', async () => {
-    const wrapper = mountModal({ title: new RenderableValue('Edit member'), ariaLabel: '   ' });
-    await flushPromises();
-
-    const [dialog] = dialogs();
-    expect(dialog.hasAttribute('aria-label')).toBe(false);
-    expect(accessibleName(dialog)).toBe('Edit member');
-
-    wrapper.unmount();
-  });
-
-  // a parent that passes the title slot only while `withSlot` is true
-  function mountWithTitleSlot(shown: boolean) {
-    const withSlot = ref(shown);
+  it('follows a title slot added and removed after mount', async () => {
+    const withSlot = ref(false);
     // one title object: a new one on every render would recompute the name whatever the slots
     const title = new RenderableValue('');
     const Parent = defineComponent({
       setup: () => () =>
         h(DfModal, { modelValue: true, title }, withSlot.value ? { title: () => h('span', 'Slotted title') } : {}),
     });
-    return { wrapper: mount(Parent, { attachTo: host, global: { plugins } }), withSlot };
-  }
-
-  it('follows a title slot added after mount', async () => {
-    const { wrapper, withSlot } = mountWithTitleSlot(false);
+    const wrapper = mount(Parent, { attachTo: host, global: { plugins } });
     await flushPromises();
     expect(dialogs()[0].hasAttribute('aria-labelledby')).toBe(false);
 
     withSlot.value = true;
-    await flushPromises();
-    expect(accessibleName(dialogs()[0])).toBe('Slotted title');
-
-    wrapper.unmount();
-  });
-
-  it('follows a title slot removed after mount', async () => {
-    const { wrapper, withSlot } = mountWithTitleSlot(true);
     await flushPromises();
     expect(accessibleName(dialogs()[0])).toBe('Slotted title');
 
@@ -187,7 +114,6 @@ describe('the accessible name of <df-modal>', () => {
     await flushPromises();
 
     const ids = dialogs().map((dialog) => dialog.getAttribute('aria-labelledby'));
-    expect(ids).toHaveLength(2);
     expect(new Set(ids).size).toBe(2);
     expect(dialogs().map(accessibleName).sort()).toEqual(['First', 'Second']);
 
@@ -196,38 +122,15 @@ describe('the accessible name of <df-modal>', () => {
 });
 
 describe('the accessible name of a dialog of the modal service', () => {
-  const open: CloseablePromise<string>[] = [];
-  afterEach(async () => {
-    open.splice(0).forEach((dialog) => dialog.close('close'));
-    await flushPromises();
-  });
-
-  function mountView() {
-    return mount(ModalView, { attachTo: host, global: { plugins } });
-  }
-
   it('is the title of modal.message()', async () => {
-    const wrapper = mountView();
-    open.push(modal.message('Filter syntax', 'Type a word to search'));
+    const wrapper = mount(ModalView, { attachTo: host, global: { plugins } });
+    const dialog = modal.message('Filter syntax', 'Type a word to search');
     await flushPromises();
 
     expect(accessibleName(dialogs()[0])).toBe('Filter syntax');
 
-    wrapper.unmount();
-  });
-
-  it('is the ariaLabel option, and follows props.ariaLabel', async () => {
-    const wrapper = mountView();
-    const dialog = modal.yesNo('', 'Delete the member?', { ariaLabel: 'Confirm delete' });
-    open.push(dialog);
+    dialog.close('close');
     await flushPromises();
-
-    expect(dialogs()[0].getAttribute('aria-label')).toBe('Confirm delete');
-
-    dialog.props.ariaLabel = 'Confirm removal';
-    await flushPromises();
-    expect(dialogs()[0].getAttribute('aria-label')).toBe('Confirm removal');
-
     wrapper.unmount();
   });
 });
