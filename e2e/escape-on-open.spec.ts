@@ -112,7 +112,7 @@ test.describe('A key pressed behind a held-back Escape', () => {
     await openPage(page, '/examples/dialog-keyboard');
   });
 
-  test('reaches the page after the Escape, as the keyboard sent them', async ({ page }) => {
+  test('reaches the page after the Escape, and the Escape does not cancel the dialog later', async ({ page }) => {
     await page.getByRole('button', { name: 'Open Overlays Dialog' }).click();
     await expect(openDialog(page)).toBeVisible();
     await page.waitForTimeout(350);
@@ -122,22 +122,30 @@ test.describe('A key pressed behind a held-back Escape', () => {
       document.addEventListener('keydown', (e) => keys.push(e.key));
     });
 
-    await openDialog(page).getByRole('button', { name: 'Menu' }).click();
-    // a busy main thread: the keys pressed meanwhile wait in the browser's input queue
-    await page.evaluate(() => {
-      setTimeout(() => {
-        const end = performance.now() + 600;
-        while (performance.now() < end);
+    // the menu opens in a task that stays busy after the render: the keys pressed meanwhile wait in the browser's
+    // input queue, next to the timers of that render
+    await openDialog(page)
+      .getByRole('button', { name: 'Menu' })
+      .evaluate((button: HTMLElement) => {
+        setTimeout(() => {
+          const observer = new MutationObserver(() => {
+            if (!document.querySelector('.v-overlay-container .v-overlay--active:not(.df-modal)')) return;
+            observer.disconnect();
+            const end = performance.now() + 600;
+            while (performance.now() < end);
+          });
+          observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+          button.focus();
+          button.click();
+        });
       });
-    });
     await page.keyboard.press('Escape');
     await page.keyboard.press('Enter');
 
-    // Escape closes the menu; Vuetify does not reopen a menu its activator clicks right after it closed
     await expect
       .poll(() => page.evaluate(() => (window as unknown as { keys: string[] }).keys))
       .toEqual(['Escape', 'Enter']);
-    await expect(overlayAbove(page)).toHaveCount(0);
+    await page.waitForTimeout(350);
     await expect(openDialog(page)).toContainText('Overlays');
     await expect(result(page)).toHaveCount(0);
   });

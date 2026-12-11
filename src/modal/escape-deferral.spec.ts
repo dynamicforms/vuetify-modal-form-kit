@@ -1,5 +1,4 @@
 import { mount } from '@vue/test-utils';
-import { vi } from 'vitest';
 import { defineComponent, onMounted, onUnmounted } from 'vue';
 
 import { holdEscapeDeferral } from './escape-deferral';
@@ -104,38 +103,106 @@ describe('holdEscapeDeferral', () => {
     expect(received).toEqual([input]);
   });
 
-  it('holds back the keys pressed after a held Escape and dispatches them after it, in order', async () => {
+  it('dispatches a held Escape at once when another key is pressed, before that key', async () => {
     hold();
     dialogTracker.push(dialog);
     overlay('v-overlay--active');
 
     key('keydown', 'Escape');
-    key('keyup', 'Escape');
-    key('keydown', 'a');
-    key('keyup', 'a');
     expect(seen).toEqual([]);
-    await vi.waitFor(() => expect(seen).toHaveLength(4));
-    expect(seen).toEqual(['keydown:Escape', 'keyup:Escape', 'keydown:a', 'keyup:a']);
-
-    key('keydown', 'Escape');
-    expect(seen).toHaveLength(5);
+    key('keydown', 'a');
+    expect(seen).toEqual(['keydown:Escape', 'keydown:a']);
+    await macrotask();
+    expect(seen).toEqual(['keydown:Escape', 'keydown:a']);
   });
 
-  it('clicks a button Enter is pressed on behind a held Escape after the Escape', async () => {
+  it('lets a key behind a held Escape see the text typed before it, not after it', async () => {
     hold();
     dialogTracker.push(dialog);
-    const button = document.createElement('button');
-    document.body.appendChild(button);
-    button.addEventListener('click', () => seen.push('click'));
-    button.focus();
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    input.focus();
+    const values: string[] = [];
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') values.push(input.value);
+    });
     overlay('v-overlay--active');
 
-    key('keydown', 'Escape', button);
-    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
-    button.dispatchEvent(enter);
-    expect(enter.defaultPrevented).toBe(true);
-    await vi.waitFor(() => expect(seen).toHaveLength(3));
-    expect(seen).toEqual(['keydown:Escape', 'keydown:Enter', 'click']);
+    key('keydown', 'Escape', input);
+    input.value = 'a';
+    key('keydown', 'Enter', input);
+    // the browser inserts text typed after Enter
+    input.value = 'ac';
+    await macrotask();
+    expect(values).toEqual(['a']);
+  });
+
+  it('lets a keydown listener prevent the default of a key behind a held Escape', async () => {
+    hold();
+    dialogTracker.push(dialog);
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    input.focus();
+    // a digit filter
+    input.addEventListener('keydown', (e) => {
+      if (!/^\d$/.test(e.key)) e.preventDefault();
+    });
+    overlay('v-overlay--active');
+
+    key('keydown', 'Escape', input);
+    const letter = new KeyboardEvent('keydown', { key: 'x', bubbles: true, cancelable: true });
+    input.dispatchEvent(letter);
+    expect(letter.defaultPrevented).toBe(true);
+  });
+
+  it('leaves Tab behind a held Escape to the element that had focus when it was pressed', async () => {
+    hold();
+    dialogTracker.push(dialog);
+    const first = document.createElement('input');
+    const second = document.createElement('input');
+    document.body.append(first, second);
+    first.focus();
+    const tabs: EventTarget[] = [];
+    [first, second].forEach((el) =>
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') tabs.push(e.currentTarget!);
+      }),
+    );
+    overlay('v-overlay--active');
+
+    key('keydown', 'Escape', first);
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    first.dispatchEvent(tab);
+    // the browser moves focus as the default of Tab
+    second.focus();
+    await macrotask();
+    expect(tabs).toEqual([first]);
+    expect(tab.defaultPrevented).toBe(false);
+  });
+
+  it('leaves Ctrl+Enter on a link behind a held Escape with its default and modifiers', async () => {
+    hold();
+    dialogTracker.push(dialog);
+    const link = document.createElement('a');
+    link.href = '#target';
+    document.body.appendChild(link);
+    link.focus();
+    const clicks: boolean[] = [];
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      clicks.push(e.ctrlKey);
+    });
+    const received: KeyboardEvent[] = [];
+    link.addEventListener('keydown', (e) => received.push(e));
+    overlay('v-overlay--active');
+
+    key('keydown', 'Escape', link);
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true });
+    link.dispatchEvent(enter);
+    await macrotask();
+    expect(enter.defaultPrevented).toBe(false);
+    expect(received.filter((e) => e.key === 'Enter')).toEqual([enter]);
+    expect(clicks).toEqual([]);
   });
 
   it('holds back Escape as an overlay above the dialog becomes inactive', async () => {

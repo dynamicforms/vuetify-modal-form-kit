@@ -13,8 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Escape for an overlay only after a timer queued when an overlay activates or deactivates, and drops an Escape
   pressed before it; the dialog dispatches such an Escape again after that timer. A menu, picker or tooltip that opens
   inside a dialog closes on it, and an application's `keydown` listener on `<df-modal>` receives it as the dialog
-  opens and as an overlay above the dialog closes. One Escape still closes only the topmost overlay. The keys pressed
-  after such an Escape are held back with it and reach the page after it, in the order pressed.
+  opens and as an overlay above the dialog closes. One Escape still closes only the topmost overlay. A key pressed
+  while such an Escape is held back releases it at once, before the key reaches the page, so the keys keep their
+  order.
 
 ## [0.12.5] - 2026-12-10
 
