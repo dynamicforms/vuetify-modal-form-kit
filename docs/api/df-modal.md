@@ -207,14 +207,15 @@ drops an Escape pressed before that timer. While a dialog is open, `df-modal` ho
 phase on `window` and dispatches it again after the timer, to the element focused at that time (inside an open shadow
 root, the focused element of the shadow root). An Escape pressed right after a dialog opens, right after a menu opens
 inside it, or right after an overlay above it closes, reaches the topmost overlay, under the rules above. Enter on its
-own is not held back: Vuetify answers Enter without the timer. The Escape dispatched again is not `isTrusted`, and a
-`window` capture listener registered before the first `df-modal` mounted receives the key twice.
+own is not held back: Vuetify answers Enter without the timer.
 
 The keys pressed after a held-back Escape (their `keydown`, `keypress` and `keyup`) are held back with it and dispatched
 again after it, in the order pressed, each in its own task and to the element focused at that time. Their default
 actions run when they are pressed, except a click: Enter on a button, a link or a `<summary>`, and Space on a button, a
 checkbox, a radio button or a `<summary>`, have their default prevented, and their copy clicks the element focused when
-it is dispatched, unless a listener prevents the copy's default.
+it is dispatched, unless a listener prevents the copy's default. The keys dispatched again are not `isTrusted`, and a
+`window` capture listener registered while no `df-modal` is mounted receives each held-back key twice: the listener
+`df-modal` adds when the first one mounts is removed when the last one unmounts.
 
 An action is reachable while its [`executable`](:vue-forms:/api/action.html) is `true`, that is when all of these
 hold:
