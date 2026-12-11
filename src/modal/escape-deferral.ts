@@ -1,4 +1,4 @@
-import { watch, type WatchStopHandle } from 'vue';
+import { effectScope, watch, type EffectScope } from 'vue';
 
 import dialogTracker from './top-modal-tracker';
 
@@ -8,7 +8,8 @@ import dialogTracker from './top-modal-tracker';
 
 let holders = 0;
 let observer: MutationObserver | undefined;
-let stopWatch: WatchStopHandle | undefined;
+// detached: the watcher outlives the component of the first holder
+let scope: EffectScope | undefined;
 // whether an overlay changed since the last macrotask
 let settling = false;
 let settleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -94,7 +95,8 @@ export function holdEscapeDeferral(): () => void {
   holders += 1;
   if (holders === 1) {
     window.addEventListener('keydown', onKeydown, true);
-    stopWatch = watch(() => dialogTracker.size > 0, connect, { immediate: true, flush: 'sync' });
+    scope = effectScope(true);
+    scope.run(() => watch(() => dialogTracker.size > 0, connect, { immediate: true, flush: 'sync' }));
   }
   let held = true;
   return () => {
@@ -103,8 +105,8 @@ export function holdEscapeDeferral(): () => void {
     holders -= 1;
     if (holders > 0) return;
     window.removeEventListener('keydown', onKeydown, true);
-    stopWatch?.();
-    stopWatch = undefined;
+    scope?.stop();
+    scope = undefined;
     connect(false);
   };
 }
