@@ -60,6 +60,13 @@ function connect(open: boolean) {
   }
 }
 
+// the focused element, inside the open shadow roots that hold focus
+function focusedElement(): Element {
+  let el = document.activeElement ?? document.body;
+  while (el.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  return el;
+}
+
 function onKeydown(e: KeyboardEvent) {
   if (e.key !== 'Escape') return;
   // changes made in this task whose records are not delivered yet
@@ -83,7 +90,7 @@ function onKeydown(e: KeyboardEvent) {
     });
     redispatched.add(copy);
     // a key goes to the element focused when it is handled: the dialog that opened may have taken focus meanwhile
-    (document.activeElement ?? document.body).dispatchEvent(copy);
+    focusedElement().dispatchEvent(copy);
   });
 }
 

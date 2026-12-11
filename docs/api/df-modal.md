@@ -201,13 +201,14 @@ Vuetify gives each overlay the next z-index of its stack when the overlay activa
 highest z-index is the topmost one on screen and the one a click reaches. The keyboard reaches the same dialog as the
 mouse.
 
-Vuetify acts on Escape for an overlay - closes a menu, picker or tooltip, emits the dialog's `keydown` event - only
-once the overlay is the top one of its stack, which it sets in a timer queued when the overlay activates, and drops an
-Escape pressed before that timer. While a dialog is open, `df-modal` holds such an Escape back in the capture phase on
-`window` and dispatches it again after the timer, to the element focused at that time. An Escape pressed right after a
-dialog opens, or right after a menu opens inside it, closes the overlay that opened, under the rules above. Only
-Escape is held back: Vuetify answers Enter without the timer. The Escape dispatched again is not `isTrusted`, and a
-`window` capture listener registered before the first `df-modal` mounted receives the key twice.
+Vuetify acts on Escape for an overlay - closes a menu, picker or tooltip, emits the dialog's `keydown` event - only once
+the overlay is the top one of its stack, which it sets in a timer queued when the overlay activates, and drops an Escape
+pressed before that timer. While a dialog is open, `df-modal` holds such an Escape back in the capture phase on `window`
+and dispatches it again after the timer, to the element focused at that time (inside an open shadow root, the focused
+element of the shadow root). An Escape pressed right after a dialog opens, or right after a menu opens inside it, closes
+the overlay that opened, under the rules above. Only Escape is held back: Vuetify answers Enter without the timer. The
+Escape dispatched again is not `isTrusted`, and a `window` capture listener registered before the first `df-modal`
+mounted receives the key twice.
 
 An action is reachable while its [`executable`](:vue-forms:/api/action.html) is `true`, that is when all of these
 hold:

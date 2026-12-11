@@ -84,4 +84,22 @@ describe('holdEscapeDeferral', () => {
     key('keydown', 'Escape');
     expect(seen).toEqual(['keydown:Escape']);
   });
+
+  it('dispatches a held Escape to the element focused inside an open shadow root', async () => {
+    hold();
+    dialogTracker.push(dialog);
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const input = document.createElement('input');
+    host.attachShadow({ mode: 'open' }).appendChild(input);
+    const received: EventTarget[] = [];
+    input.addEventListener('keydown', (e) => received.push(e.target!));
+    input.focus();
+    overlay('v-overlay--active');
+
+    key('keydown', 'Escape', input);
+    expect(received).toEqual([]);
+    await macrotask();
+    expect(received).toEqual([input]);
+  });
 });
