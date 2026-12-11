@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.6] - 2026-12-11
+
+### Fixed
+
+- An Escape pressed as an overlay opens while a dialog is open reaches that overlay. Vuetify acts on Escape for an
+  overlay only after a timer queued when the overlay activates, and drops an Escape pressed before it; the dialog
+  dispatches such an Escape again after that timer. A menu, picker or tooltip that opens inside a dialog closes on it,
+  and an application's `keydown` listener on `<df-modal>` receives it as the dialog opens. One Escape still closes
+  only the topmost overlay.
+
 ## [0.12.5] - 2026-12-10
 
 ### Added
