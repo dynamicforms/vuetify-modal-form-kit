@@ -207,7 +207,8 @@ drops an Escape pressed before that timer. While a dialog is open, `df-modal` ho
 phase on `window` and dispatches it again after the timer, to the element focused at that time (inside an open shadow
 root, the focused element of the shadow root). An Escape pressed right after a dialog opens, right after a menu opens
 inside it, or right after an overlay above it closes, reaches the topmost overlay, under the rules above. Enter on its
-own is not held back: Vuetify answers Enter without the timer.
+own is not held back: Vuetify answers Enter without the timer. The held-back Escape is stopped, not prevented: the
+browser's default actions of the key run when it is pressed, and `preventDefault()` on the copy does not cancel them.
 
 The keys pressed after a held-back Escape (their `keydown`, `keypress` and `keyup`) are held back with it and dispatched
 again after it, in the order pressed, each in its own task and to the element focused at that time. Their default
