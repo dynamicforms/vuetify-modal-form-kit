@@ -267,9 +267,11 @@ describe('DfModal', () => {
       dialogTracker.push(dialogId);
     });
 
-    afterEach(() => {
+    afterEach(async () => {
       dialogTracker.remove(dialogId);
       document.querySelector('.v-overlay-container')?.remove();
+      // an Escape held back by a test reaches no later one
+      await settle();
     });
 
     it('executes the defaultConfirm action on Enter and the defaultReject one on Esc', async () => {

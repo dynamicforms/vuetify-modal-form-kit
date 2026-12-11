@@ -4,8 +4,7 @@ import dialogTracker from './top-modal-tracker';
 
 // Vuetify acts on Escape for an overlay (closes a menu, emits the dialog's `keydown`) only while the overlay is the top
 // one of its stack, which it sets in a timer queued when the overlay activates: an Escape before that timer is
-// dropped. While a dialog is open, such an Escape is held back and dispatched again after the timer, to the element it
-// was pressed on, or to the focused element where that one is gone.
+// dropped. While a dialog is open, such an Escape is held back and dispatched again after the timer.
 
 let holders = 0;
 let observer: MutationObserver | undefined;
@@ -67,10 +66,7 @@ function onKeydown(e: KeyboardEvent) {
   if (pending?.length) onMutations(pending);
   if (!settling || redispatched.has(e) || e.isComposing || e.keyCode === 229) return;
   e.stopImmediatePropagation();
-  const pressedOn = e.target;
   setTimeout(() => {
-    const target =
-      pressedOn instanceof Node && pressedOn.isConnected ? pressedOn : (document.activeElement ?? document.body);
     const copy = new KeyboardEvent('keydown', {
       key: e.key,
       code: e.code,
@@ -85,7 +81,8 @@ function onKeydown(e: KeyboardEvent) {
       composed: true,
     });
     redispatched.add(copy);
-    target.dispatchEvent(copy);
+    // a key goes to the element focused when it is handled: the dialog that opened may have taken focus meanwhile
+    (document.activeElement ?? document.body).dispatchEvent(copy);
   });
 }
 
