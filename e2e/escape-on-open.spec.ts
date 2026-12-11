@@ -106,3 +106,39 @@ for (const timing of timings) {
     });
   });
 }
+
+test.describe('A key pressed behind a held-back Escape', () => {
+  test.beforeEach(async ({ page }) => {
+    await openPage(page, '/examples/dialog-keyboard');
+  });
+
+  test('reaches the page after the Escape, as the keyboard sent them', async ({ page }) => {
+    await page.getByRole('button', { name: 'Open Overlays Dialog' }).click();
+    await expect(openDialog(page)).toBeVisible();
+    await page.waitForTimeout(350);
+    await page.evaluate(() => {
+      const keys: string[] = [];
+      Object.assign(window, { keys });
+      document.addEventListener('keydown', (e) => keys.push(e.key));
+    });
+
+    await openDialog(page).getByRole('button', { name: 'Menu' }).click();
+    // a busy main thread: the keys pressed meanwhile wait in the browser's input queue
+    await page.evaluate(() => {
+      setTimeout(() => {
+        const end = performance.now() + 600;
+        while (performance.now() < end);
+      });
+    });
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Enter');
+
+    // Escape closes the menu; Vuetify does not reopen a menu its activator clicks right after it closed
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { keys: string[] }).keys))
+      .toEqual(['Escape', 'Enter']);
+    await expect(overlayAbove(page)).toHaveCount(0);
+    await expect(openDialog(page)).toContainText('Overlays');
+    await expect(result(page)).toHaveCount(0);
+  });
+});

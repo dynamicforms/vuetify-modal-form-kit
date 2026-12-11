@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils';
+import { vi } from 'vitest';
 import { defineComponent, onMounted, onUnmounted } from 'vue';
 
 import { holdEscapeDeferral } from './escape-deferral';
@@ -101,5 +102,39 @@ describe('holdEscapeDeferral', () => {
     expect(received).toEqual([]);
     await macrotask();
     expect(received).toEqual([input]);
+  });
+
+  it('holds back the keys pressed after a held Escape and dispatches them after it, in order', async () => {
+    hold();
+    dialogTracker.push(dialog);
+    overlay('v-overlay--active');
+
+    key('keydown', 'Escape');
+    key('keyup', 'Escape');
+    key('keydown', 'a');
+    key('keyup', 'a');
+    expect(seen).toEqual([]);
+    await vi.waitFor(() => expect(seen).toHaveLength(4));
+    expect(seen).toEqual(['keydown:Escape', 'keyup:Escape', 'keydown:a', 'keyup:a']);
+
+    key('keydown', 'Escape');
+    expect(seen).toHaveLength(5);
+  });
+
+  it('clicks a button Enter is pressed on behind a held Escape after the Escape', async () => {
+    hold();
+    dialogTracker.push(dialog);
+    const button = document.createElement('button');
+    document.body.appendChild(button);
+    button.addEventListener('click', () => seen.push('click'));
+    button.focus();
+    overlay('v-overlay--active');
+
+    key('keydown', 'Escape', button);
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    button.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+    await vi.waitFor(() => expect(seen).toHaveLength(3));
+    expect(seen).toEqual(['keydown:Escape', 'keydown:Enter', 'click']);
   });
 });

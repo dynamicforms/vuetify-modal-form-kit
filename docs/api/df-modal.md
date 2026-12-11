@@ -206,9 +206,15 @@ the overlay is the top one of its stack, which it sets in a timer queued when th
 pressed before that timer. While a dialog is open, `df-modal` holds such an Escape back in the capture phase on `window`
 and dispatches it again after the timer, to the element focused at that time (inside an open shadow root, the focused
 element of the shadow root). An Escape pressed right after a dialog opens, or right after a menu opens inside it, closes
-the overlay that opened, under the rules above. Only Escape is held back: Vuetify answers Enter without the timer. The
-Escape dispatched again is not `isTrusted`, and a `window` capture listener registered before the first `df-modal`
-mounted receives the key twice.
+the overlay that opened, under the rules above. Enter on its own is not held back: Vuetify answers Enter without the
+timer. The Escape dispatched again is not `isTrusted`, and a `window` capture listener registered before the first
+`df-modal` mounted receives the key twice.
+
+The keys pressed after a held-back Escape (their `keydown`, `keypress` and `keyup`) are held back with it and dispatched
+again after it, in the order pressed, each in its own task and to the element focused at that time. Their default
+actions run when they are pressed, except a click: Enter on a button, a link or a `<summary>`, and Space on a button, a
+checkbox, a radio button or a `<summary>`, have their default prevented, and their copy clicks the element focused when
+it is dispatched, unless a listener prevents the copy's default.
 
 An action is reachable while its [`executable`](:vue-forms:/api/action.html) is `true`, that is when all of these
 hold:
