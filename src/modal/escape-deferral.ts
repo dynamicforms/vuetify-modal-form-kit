@@ -3,15 +3,15 @@ import { effectScope, nextTick, watch, type EffectScope } from 'vue';
 import dialogTracker from './top-modal-tracker';
 
 // Vuetify acts on Escape for an overlay (closes a menu, emits the dialog's `keydown`) only while the overlay is the top
-// one of its stack, which it sets in a timer queued when the overlay activates: an Escape before that timer is
-// dropped. While a dialog is open, such an Escape is held back and dispatched again after the timer, followed by the
-// keys pressed after it, in order.
+// one of its stack, which it sets in a timer queued when an overlay activates or deactivates: an Escape before that
+// timer is dropped. While a dialog is open, such an Escape is held back and dispatched again after the timer, followed
+// by the keys pressed after it, in order.
 
 let holders = 0;
 let observer: MutationObserver | undefined;
 // detached: the watcher outlives the component of the first holder
 let scope: EffectScope | undefined;
-// whether an overlay changed since the last macrotask
+// whether an overlay became active or inactive since the last macrotask
 let settling = false;
 let settleTimer: ReturnType<typeof setTimeout> | undefined;
 const redispatched = new WeakSet<Event>();
@@ -19,14 +19,20 @@ const redispatched = new WeakSet<Event>();
 // a snackbar takes no keystroke
 const keyOverlay = '.v-overlay--active:not(.v-snackbar)';
 
-function activatesOverlay(record: MutationRecord) {
+const isActive = (classes: string | null) => /(^|\s)v-overlay--active(\s|$)/.test(classes ?? '');
+
+// whether an overlay became active or inactive
+function changesOverlay(record: MutationRecord) {
   if (record.type === 'childList') {
-    return [...record.addedNodes].some(
+    return [...record.addedNodes, ...record.removedNodes].some(
       (node) => node instanceof Element && (node.matches(keyOverlay) || !!node.querySelector(keyOverlay)),
     );
   }
   const el = record.target as Element;
-  return el.matches(keyOverlay) && !/(^|\s)v-overlay--active(\s|$)/.test(record.oldValue ?? '');
+  return (
+    el.matches('.v-overlay:not(.v-snackbar)') &&
+    el.classList.contains('v-overlay--active') !== isActive(record.oldValue)
+  );
 }
 
 function markSettling() {
@@ -39,7 +45,7 @@ function markSettling() {
 }
 
 function onMutations(records: MutationRecord[]) {
-  if (records.some(activatesOverlay)) markSettling();
+  if (records.some(changesOverlay)) markSettling();
 }
 
 function connect(open: boolean) {

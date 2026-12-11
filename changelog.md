@@ -9,12 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- An Escape pressed as an overlay opens while a dialog is open reaches that overlay. Vuetify acts on Escape for an
-  overlay only after a timer queued when the overlay activates, and drops an Escape pressed before it; the dialog
-  dispatches such an Escape again after that timer. A menu, picker or tooltip that opens inside a dialog closes on it,
-  and an application's `keydown` listener on `<df-modal>` receives it as the dialog opens. One Escape still closes
-  only the topmost overlay. The keys pressed after such an Escape are held back with it and reach the page after it,
-  in the order pressed.
+- An Escape pressed as an overlay opens or closes while a dialog is open reaches the topmost overlay. Vuetify acts on
+  Escape for an overlay only after a timer queued when an overlay activates or deactivates, and drops an Escape
+  pressed before it; the dialog dispatches such an Escape again after that timer. A menu, picker or tooltip that opens
+  inside a dialog closes on it, and an application's `keydown` listener on `<df-modal>` receives it as the dialog
+  opens and as an overlay above the dialog closes. One Escape still closes only the topmost overlay. The keys pressed
+  after such an Escape are held back with it and reach the page after it, in the order pressed.
 
 ## [0.12.5] - 2026-12-10
 

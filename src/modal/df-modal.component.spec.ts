@@ -85,7 +85,7 @@ function openOverlay(className: string, zIndex: number) {
   return overlay;
 }
 
-// waits past the timers queued when an overlay activates: an Escape before them is held back
+// waits past the timers queued when an overlay activates or deactivates: an Escape before them is held back
 async function settle() {
   await flushPromises();
   await new Promise((resolve) => {
@@ -409,6 +409,7 @@ describe('DfModal', () => {
 
       // the menu is gone, so the next Escape is the dialog's own
       menu.remove();
+      await settle();
       press('Escape');
       await flushPromises();
       press('Enter');
@@ -471,6 +472,7 @@ describe('DfModal', () => {
       press('Escape', input);
       expect(reject.spy).not.toHaveBeenCalled();
 
+      await settle();
       press('Escape', input);
       expect(reject.spy).toHaveBeenCalledTimes(1);
 
@@ -552,7 +554,7 @@ describe('DfModal', () => {
       expect(confirm.spy).toHaveBeenCalledTimes(1);
 
       tooltip.remove();
-      await flushPromises();
+      await settle();
       press('Escape');
       expect(reject.spy).toHaveBeenCalledTimes(1);
 

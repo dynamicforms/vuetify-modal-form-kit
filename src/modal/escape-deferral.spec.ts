@@ -137,4 +137,41 @@ describe('holdEscapeDeferral', () => {
     await vi.waitFor(() => expect(seen).toHaveLength(3));
     expect(seen).toEqual(['keydown:Escape', 'keydown:Enter', 'click']);
   });
+
+  it('holds back Escape as an overlay above the dialog becomes inactive', async () => {
+    hold();
+    const menu = overlay('v-overlay--active');
+    dialogTracker.push(dialog);
+    await macrotask();
+
+    menu.classList.remove('v-overlay--active');
+    key('keydown', 'Escape');
+    expect(seen).toEqual([]);
+    await macrotask();
+    expect(seen).toEqual(['keydown:Escape']);
+  });
+
+  it('holds back Escape as an active overlay above the dialog is removed', async () => {
+    hold();
+    const nested = overlay('v-overlay--active');
+    dialogTracker.push(dialog);
+    await macrotask();
+
+    nested.remove();
+    key('keydown', 'Escape');
+    expect(seen).toEqual([]);
+    await macrotask();
+    expect(seen).toEqual(['keydown:Escape']);
+  });
+
+  it('lets Escape pass as a snackbar becomes inactive', async () => {
+    hold();
+    const snackbar = overlay('v-overlay--active v-snackbar');
+    dialogTracker.push(dialog);
+    await macrotask();
+
+    snackbar.classList.remove('v-overlay--active');
+    key('keydown', 'Escape');
+    expect(seen).toEqual(['keydown:Escape']);
+  });
 });
