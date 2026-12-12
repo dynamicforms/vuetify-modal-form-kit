@@ -102,6 +102,7 @@ import { useDisplay } from 'vuetify';
 import { DfModalProps, DfModalSlots, isTitleBarAction } from './df-modal.types';
 import { focusedElement, focusWithin, holdPointerTracking, interactionElements, returnFocus } from './dialog-focus';
 import { defaultDialogSize, resolveDialogSize } from './dialog-size';
+import { holdEscapeDeferral } from './escape-deferral';
 import modalDefaults from './modal-defaults';
 import dialogTracker from './top-modal-tracker';
 import { translate } from './translations';
@@ -406,15 +407,18 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 let releasePointerTracking: (() => void) | undefined;
+let releaseEscapeDeferral: (() => void) | undefined;
 
 onMounted(() => {
   releasePointerTracking = holdPointerTracking();
+  releaseEscapeDeferral = holdEscapeDeferral();
   window.addEventListener('keydown', onKeydownCapture, true);
   document.addEventListener('keydown', onKeydown);
 });
 
 onUnmounted(() => {
   releasePointerTracking?.();
+  releaseEscapeDeferral?.();
   window.removeEventListener('keydown', onKeydownCapture, true);
   document.removeEventListener('keydown', onKeydown);
   lockActions([]);

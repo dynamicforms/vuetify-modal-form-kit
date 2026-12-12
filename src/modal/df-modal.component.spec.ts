@@ -85,6 +85,14 @@ function openOverlay(className: string, zIndex: number) {
   return overlay;
 }
 
+// waits past the timers queued when an overlay activates or deactivates: an Escape before them is held back
+async function settle() {
+  await flushPromises();
+  await new Promise((resolve) => {
+    setTimeout(resolve);
+  });
+}
+
 function press(key: string, target?: HTMLElement, init: KeyboardEventInit = {}) {
   (target ?? document.body).dispatchEvent(
     new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }),
@@ -259,9 +267,11 @@ describe('DfModal', () => {
       dialogTracker.push(dialogId);
     });
 
-    afterEach(() => {
+    afterEach(async () => {
       dialogTracker.remove(dialogId);
       document.querySelector('.v-overlay-container')?.remove();
+      // an Escape held back by a test reaches no later one
+      await settle();
     });
 
     it('executes the defaultConfirm action on Enter and the defaultReject one on Esc', async () => {
@@ -390,6 +400,7 @@ describe('DfModal', () => {
       openOverlay('df-modal', 2000);
       // a <df-select> menu open inside the dialog: VOverlay closes it on Escape without calling preventDefault()
       const menu = openOverlay('v-menu', 2010);
+      await settle();
 
       press('Escape');
       press('Enter');
@@ -398,6 +409,7 @@ describe('DfModal', () => {
 
       // the menu is gone, so the next Escape is the dialog's own
       menu.remove();
+      await settle();
       press('Escape');
       await flushPromises();
       press('Enter');
@@ -445,7 +457,7 @@ describe('DfModal', () => {
       host.remove();
     });
 
-    it('leaves Escape to an overlay that a listener on the way closes before the key reaches the document', () => {
+    it('leaves Escape to an overlay a listener on the way closes before the key reaches the document', async () => {
       const reject = actionWithSpy({ label: 'Cancel', defaultReject: true });
       const wrapper = mountModal({ modelValue: true, dialogId, actions: [reject.action] });
 
@@ -455,10 +467,12 @@ describe('DfModal', () => {
       const input = document.createElement('input');
       document.body.appendChild(input);
       input.addEventListener('keydown', () => menu.remove());
+      await settle();
 
       press('Escape', input);
       expect(reject.spy).not.toHaveBeenCalled();
 
+      await settle();
       press('Escape', input);
       expect(reject.spy).toHaveBeenCalledTimes(1);
 
@@ -513,6 +527,7 @@ describe('DfModal', () => {
       openOverlay('df-modal', 2000);
       // Vuetify raises a snackbar's z-index above the dialog and keeps it out of the stack that orders the rest
       openOverlay('v-snackbar', 2010);
+      await settle();
 
       press('Escape');
       await flushPromises();
@@ -531,6 +546,7 @@ describe('DfModal', () => {
       openOverlay('df-modal', 2000);
       // Vuetify closes a tooltip on Escape
       const tooltip = openOverlay('v-tooltip', 2020);
+      await settle();
 
       press('Escape');
       press('Enter');
@@ -538,7 +554,7 @@ describe('DfModal', () => {
       expect(confirm.spy).toHaveBeenCalledTimes(1);
 
       tooltip.remove();
-      await flushPromises();
+      await settle();
       press('Escape');
       expect(reject.spy).toHaveBeenCalledTimes(1);
 
