@@ -9,10 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `custom()` with `options.form` draws only its component in the dialog body, without the layout of one input per
-  `Field` member that `message()` and `yesNo()` generate from the form. The dialog still draws the form's own errors
-  below the body, and the form's `Action` members are its buttons. A string, `MdString` or `HtmlString` written to
-  the dialog's `props.message` gets the generated layout below it, as in `message()`.
+- `custom()` with `options.form` drew both its component and the layout of one input per `Field` member that
+  `message()` and `yesNo()` generate from the same form, so every field appeared twice. `custom()` now draws only its
+  component in the dialog body. The dialog still draws the form's own errors below the body, and the form's `Action`
+  members are its buttons. A string, `MdString` or `HtmlString` written to the dialog's `props.message` gets the
+  generated layout below it, as in `message()`.
 - `custom()` warns in the console, once per form, when it is given an `options.form` with a member that is not an
   `Action` and `componentProps` does not hold the form: a `Field` the component does not render is not on screen,
   yet still validates and counts in `form.valid`.
