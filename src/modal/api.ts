@@ -24,6 +24,11 @@ export interface CloseablePromise<T> extends Promise<T> {
 }
 
 export interface ModalOptions {
+  /**
+   * The form the dialog edits. Its own errors are drawn below the body and its `Action` members are the dialog's
+   * buttons. `message()` and `yesNo()` draw one input per `Field` member in the body; `custom()` draws only its
+   * component.
+   */
   form?: Form.Group;
   size?: DialogSizeName;
   /**
@@ -215,6 +220,8 @@ export class DialogPropsImpl implements DialogProps {
 export interface ModalData {
   dialogId: symbol;
   props: DialogPropsImpl;
+  // true where the body draws one input per Field member of `form`; false for custom(), whose component is the body
+  formLayout: boolean;
   dialog: CloseablePromise<string>;
   resolve: (value: string) => void;
 }
@@ -305,7 +312,10 @@ class ModalAPI {
         value.value = newValue;
       };
     });
-    return this.message(title, <SimpleComponentDef>{ componentName, componentProps: props }, modalOptions);
+    const close = dialogAction('close');
+    const message = <SimpleComponentDef>{ componentName, componentProps: props };
+    const defaultActions: FormActions = this.hasOwnAction(modalOptions) ? {} : { close };
+    return this.messageInternal(title, message, defaultActions, modalOptions, false);
   }
 
   // true when options hold an action of the actions row at 'full' visibility (read once, as the dialog opens); the
@@ -324,6 +334,7 @@ class ModalAPI {
     message: RenderContent | RenderableValue,
     defaultActions: FormActions,
     options?: ModalOptions,
+    formLayout = true,
   ): CloseablePromise<string> {
     if (!installed.value) {
       // deferred to the end of the tick: opening a dialog from a setup() that runs before the sibling
@@ -438,6 +449,7 @@ class ModalAPI {
     modalDefinitions[id] = {
       dialogId: id,
       props,
+      formLayout,
       dialog: promise,
       // the wrapper, not the bare resolver: settling without it leaves the dialog on the stack forever
       resolve: (value: string) => resolvePromise(value),

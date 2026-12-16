@@ -107,10 +107,10 @@ function warnUnrendered(form: Form.Group, names: string[]) {
   );
 }
 
-// Build form layout from form fields
+// The layout of one input per Field member, for a dialog that draws one
 const formLayout = computed(() => {
   const form = currentModal.value?.props.form;
-  if (!form) return null;
+  if (!form || !currentModal.value?.formLayout) return null;
 
   const formBuilder = new FormBuilder();
   const builder = formBuilder.simple();

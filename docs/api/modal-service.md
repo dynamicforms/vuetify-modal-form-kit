@@ -21,7 +21,7 @@ const result = await modal.message('Done', 'Your changes have been saved.');
 | --- | --- | --- |
 | `message` | `message(title, message, options?)` | Shows a message dialog. Gets a single `close` action unless `options.actions` or `options.form` states an action that is [drawn](#actions). |
 | `yesNo` | `yesNo(title, message, options?)` | Shows a confirmation dialog with `yes` / `no` actions unless `options.actions` or `options.form` states an action that is [drawn](#actions). |
-| `custom` | `custom(title, component, componentProps, options?)` | `message()` with a component and its `componentProps` as the body - see [`custom()`](#custom). |
+| `custom` | `custom(title, component, componentProps, options?)` | `message()` with a component and its `componentProps` as the body, and no layout generated from `options.form` - see [`custom()`](#custom). |
 | `isTop` | `isTop(promise)` | `true` while the dialog behind that promise is the one on top of the stack. |
 | `isInstalled` | `isInstalled()` | `true` once a `<modal-view>` is mounted. Without one, no dialog renders and no action can resolve one, so `.close(value)` is the only way to settle its promise. |
 
@@ -46,6 +46,22 @@ const contactId = ref<number | null>(null);
 if ((await modal.custom('Call', ContactPicker, { clubId }, { model: { contactId } })) === 'close') {
   call(contactId.value);
 }
+```
+
+The component is the whole body: `options.form` generates no layout. The dialog still uses the form as for
+`message()`: its own errors are drawn below the component, its `Action` members are the dialog's buttons, and a
+`SubmitAction` on one of them locks the form while it runs - see [Actions](#actions). Pass the form in
+`componentProps` as well where the component draws its fields:
+
+```typescript
+import * as Form from '@dynamicforms/vue-forms';
+import { Action } from '@dynamicforms/vuetify-inputs';
+import CodeListEditor from './code-list-editor.vue';   // draws form.fields.name
+
+const save = new Action({ value: { label: 'Save', defaultConfirm: true } });
+const form = new Form.Group({ name: new Form.Field({ value: '' }), save });
+save.registerAction(new Form.SubmitAction(form, (value) => api.save(value)));
+await modal.custom('Edit', CodeListEditor, { form }, { form });   // resolves with 'save'
 ```
 
 ## Properties
@@ -165,7 +181,7 @@ Passed as the last argument to `message()` / `yesNo()` / `custom()`.
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `form` | `Form.Group` | A `@dynamicforms/vue-forms` group drawn in the dialog body, one input per `Field` member - see [the generated layout](./modal-view#the-generated-layout). Its `Action` members are the dialog's buttons - see [Actions](#actions). |
+| `form` | `Form.Group` | A `@dynamicforms/vue-forms` group the dialog edits. `message()` and `yesNo()` draw it in the dialog body, one input per `Field` member - see [the generated layout](./modal-view#the-generated-layout); `custom()` draws only its component. Its own errors are drawn below the body, and its `Action` members are the dialog's buttons - see [Actions](#actions). |
 | `actions` | `FormActions` (`Record<string, Form.Action>`) | The dialog's actions, keyed by name, merged over the default ones (`close`, or `yes` / `no`). The default ones are added only where none of the caller's actions is drawn - see [Actions](#actions). An action given here and as a member of `form` settles the dialog with its field name - see [Which name settles the dialog](#which-name-settles-the-dialog). |
 | `size` | `DialogSizeName` | `'small'`, `'medium'`, `'large'` or `'x-large'`, or one of their shorter names - see [`DialogSize`](#dialogsize). Defaults to `'default'`. |
 | `color` | `string` | The `color` of the title bar's `v-sheet`. Where unset, the default set with [`setDfModalDefaults`](./df-modal#global-defaults). |
