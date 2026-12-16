@@ -107,10 +107,11 @@ function warnUnrendered(form: Form.Group, names: string[]) {
   );
 }
 
-// The layout of one input per Field member, for a dialog that draws one
+// The layout of one input per Field member. A custom() dialog draws none while a component is its body.
 const formLayout = computed(() => {
   const form = currentModal.value?.props.form;
-  if (!form || !currentModal.value?.formLayout) return null;
+  if (!form) return null;
+  if (currentModal.value?.componentBody && message.value?.kind === 'component') return null;
 
   const formBuilder = new FormBuilder();
   const builder = formBuilder.simple();

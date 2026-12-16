@@ -26,8 +26,8 @@ export interface CloseablePromise<T> extends Promise<T> {
 export interface ModalOptions {
   /**
    * The form the dialog edits. Its own errors are drawn below the body and its `Action` members are the dialog's
-   * buttons. `message()` and `yesNo()` draw one input per `Field` member in the body; `custom()` draws only its
-   * component.
+   * buttons. The body draws one input per `Field` member, except in a `custom()` dialog while its `message` is a
+   * component: the one `custom()` was given, or a `SimpleComponentDef` written to `props.message`.
    */
   form?: Form.Group;
   size?: DialogSizeName;
@@ -62,6 +62,9 @@ export interface CustomOptions extends ModalOptions {
 }
 
 let lastCustomComponent = 0;
+
+// once per form: the warning states something about the form that is true for as long as it exists
+const warnedCustomForms = new WeakSet<Form.Group>();
 
 /**
  * The properties of a dialog the modal service opened. Each one is reactive: a read in a render function, `computed`
@@ -220,8 +223,8 @@ export class DialogPropsImpl implements DialogProps {
 export interface ModalData {
   dialogId: symbol;
   props: DialogPropsImpl;
-  // true where the body draws one input per Field member of `form`; false for custom(), whose component is the body
-  formLayout: boolean;
+  // true for custom(): the body draws one input per Field member of `form` only while `message` is not a component
+  componentBody: boolean;
   dialog: CloseablePromise<string>;
   resolve: (value: string) => void;
 }
@@ -312,10 +315,21 @@ class ModalAPI {
         value.value = newValue;
       };
     });
+    const form = modalOptions.form;
+    // a form of Action members only has nothing for the component to render
+    const hasData = Object.values(form?.fields ?? {}).some((field) => !(field instanceof Form.Action));
+    if (form && hasData && !Object.values(componentProps).includes(form) && !warnedCustomForms.has(form)) {
+      warnedCustomForms.add(form);
+      console.warn(
+        'custom() was given options.form but not the form in componentProps. The dialog draws no input for its ' +
+          'members: a Field the component does not render is not on screen, while still validating and still ' +
+          'counted by form.valid. Pass the form to the component and render every member that validates.',
+      );
+    }
     const close = dialogAction('close');
     const message = <SimpleComponentDef>{ componentName, componentProps: props };
     const defaultActions: FormActions = this.hasOwnAction(modalOptions) ? {} : { close };
-    return this.messageInternal(title, message, defaultActions, modalOptions, false);
+    return this.messageInternal(title, message, defaultActions, modalOptions, true);
   }
 
   // true when options hold an action of the actions row at 'full' visibility (read once, as the dialog opens); the
@@ -334,7 +348,7 @@ class ModalAPI {
     message: RenderContent | RenderableValue,
     defaultActions: FormActions,
     options?: ModalOptions,
-    formLayout = true,
+    componentBody = false,
   ): CloseablePromise<string> {
     if (!installed.value) {
       // deferred to the end of the tick: opening a dialog from a setup() that runs before the sibling
@@ -449,7 +463,7 @@ class ModalAPI {
     modalDefinitions[id] = {
       dialogId: id,
       props,
-      formLayout,
+      componentBody,
       dialog: promise,
       // the wrapper, not the bare resolver: settling without it leaves the dialog on the stack forever
       resolve: (value: string) => resolvePromise(value),
