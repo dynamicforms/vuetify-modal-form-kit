@@ -386,6 +386,68 @@ describe('ModalView', () => {
       wrapper.unmount();
     });
 
+    it("draws only its component with a form, and the form's own errors below it", async () => {
+      const wrapper = mount(ModalView, {
+        global: {
+          stubs: {
+            ...modalStubs,
+            DfInputHint: {
+              props: ['errors'],
+              template: '<div class="hint">{{ errors.map((e) => e.detail).join() }}</div>',
+            },
+          },
+          plugins: [createVuetify()],
+        },
+      });
+      const Panel = { props: ['form'], setup: () => () => h('div', { class: 'panel' }) };
+      const form = new Form.Group({
+        name: new Form.Field({ value: '' }),
+        save: new Action({ value: { label: 'Save' } }),
+      });
+
+      const promise = modal.custom('Edit', Panel, { form }, { form });
+      await nextTick();
+      expect(wrapper.findAll('.panel')).toHaveLength(1);
+      expect(wrapper.find('.form-render').exists()).toBe(false);
+      expect(wrapper.find('.df-actions').attributes('data-count')).toBe('1');
+
+      form.errors = [new Form.ValidationError('conflict', {}, 'Saved by someone else', 'server')];
+      await nextTick();
+      expect(wrapper.find('.hint').text()).toBe('Saved by someone else');
+
+      // the body decides the layout: text written over the component gets it, a component written back does not
+      promise.props.message = 'Text in place of the panel';
+      await nextTick();
+      expect(wrapper.find('.panel').exists()).toBe(false);
+      expect(wrapper.find('.form-render').exists()).toBe(true);
+      promise.props.message = { componentName: 'div', componentProps: { class: 'panel' } };
+      await nextTick();
+      expect(wrapper.find('.form-render').exists()).toBe(false);
+
+      await settle(promise);
+      wrapper.unmount();
+    });
+
+    it('warns once per form when a form with data members does not reach the component', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const wrapper = mountView();
+      const Panel = { setup: () => () => h('div', { class: 'panel' }) };
+      const form = new Form.Group({ name: new Form.Field({ value: '' }) });
+      const actionsOnly = new Form.Group({ save: new Action({ value: { label: 'Save' } }) });
+
+      await settle(modal.custom('Passed', Panel, { form }, { form }));
+      await settle(modal.custom('Actions only', Panel, {}, { form: actionsOnly }));
+      expect(warn).not.toHaveBeenCalled();
+
+      await settle(modal.custom('Not passed', Panel, {}, { form }));
+      await settle(modal.custom('Not passed again', Panel, {}, { form }));
+      expect(warn).toHaveBeenCalledOnce();
+      expect(warn.mock.calls[0][0]).toContain('not the form in componentProps');
+
+      warn.mockRestore();
+      wrapper.unmount();
+    });
+
     it("resolves a name against the dialog's components", async () => {
       const wrapper = mountView();
       const Panel = { setup: () => () => h('div', { class: 'named-panel' }) };

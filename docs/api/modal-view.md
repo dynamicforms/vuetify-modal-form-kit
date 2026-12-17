@@ -32,7 +32,7 @@ properties:
 | `df-modal` prop/slot | Value |
 | --- | --- |
 | `formControl`, `size`, `dialogId`, `title`, `color`, `icon`, `ariaLabel`, `actions` | The dialog's properties: what the `modal.*` call stated (see [`ModalOptions`](./modal-service#modaloptions)) and what was written to its `props` since |
-| `#body` | `message`: the component a `SimpleComponentDef` at its top names where `options.components` or the `df-*` components hold it, and a `MessagesWidget` otherwise; and, where the dialog has a `form`, a `FormRender` with one input per `Field` member - see [the generated layout](#the-generated-layout) |
+| `#body` | `message`: the component a `SimpleComponentDef` at its top names where `options.components` or the `df-*` components hold it, and a `MessagesWidget` otherwise; and, where the dialog has a `form`, a `FormRender` with one input per `Field` member, except in a `custom()` dialog while `message` is a component - see [the generated layout](#the-generated-layout) |
 | `#errors` | The default: the errors of the dialog's `form` itself, below the body - see [`df-modal` slots](./df-modal#slots) |
 | `#actions` | A `<df-actions>` with the actions of the `actions` prop except the [title bar actions](./df-modal#title-bar-actions), which `<df-modal>` draws in the title bar |
 
@@ -55,8 +55,9 @@ therefore for one app in the browser.
 
 ## The generated layout
 
-`<modal-view>` builds a single-column `FormBuilder` layout over the members of `options.form`, in declaration
-order:
+For a dialog with a `form`, `<modal-view>` builds a single-column `FormBuilder` layout over the members of
+`options.form`, in declaration order. A `custom()` dialog gets none while its `message` is a component: the
+component is the whole body - see [`custom()`](./modal-service#custom). The layout draws each member as follows:
 
 - **Component.** A `Field` is drawn as the component its `component` names, e.g.
   `new Field({ value: false, component: 'df-checkbox' })`, and as `<df-input>` where it names none. `component` is
