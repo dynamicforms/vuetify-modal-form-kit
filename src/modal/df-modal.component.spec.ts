@@ -578,7 +578,7 @@ describe('DfModal', () => {
     it('does not reach an action a handler refuses through canExecute()', async () => {
       const save = new Action({ value: { label: 'Save', defaultConfirm: true } });
       const form: Group = new Group({ name: new Field({ value: '', validators: [new Validators.Required()] }), save });
-      save.registerAction(new SubmitAction(form, vi.fn()));
+      save.registerAction(new SubmitAction(form, vi.fn(), { invalid: 'disable' }));
       const execute = vi.spyOn(save, 'execute');
       await flushPromises();
       expect(save.executable).toBe(false);
