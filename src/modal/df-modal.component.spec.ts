@@ -1,12 +1,4 @@
-import {
-  AbortEventHandlingException,
-  ExecuteAction,
-  Field,
-  Group,
-  SubmitAction,
-  ValidationError,
-  Validators,
-} from '@dynamicforms/vue-forms';
+import { AbortEventHandlingException, ExecuteAction, Field, Group, ValidationError } from '@dynamicforms/vue-forms';
 import { Action, RenderableValue } from '@dynamicforms/vuetify-inputs';
 import { flushPromises, mount } from '@vue/test-utils';
 import { omit } from 'lodash-es';
@@ -576,9 +568,13 @@ describe('DfModal', () => {
     });
 
     it('does not reach an action a handler refuses through canExecute()', async () => {
+      class RefusingAction extends ExecuteAction {
+        canExecute(): boolean {
+          return false;
+        }
+      }
       const save = new Action({ value: { label: 'Save', defaultConfirm: true } });
-      const form: Group = new Group({ name: new Field({ value: '', validators: [new Validators.Required()] }), save });
-      save.registerAction(new SubmitAction(form, vi.fn(), { invalid: 'disable' }));
+      save.registerAction(new RefusingAction(vi.fn()));
       const execute = vi.spyOn(save, 'execute');
       await flushPromises();
       expect(save.executable).toBe(false);
